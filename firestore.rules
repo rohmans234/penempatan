@@ -1,0 +1,12 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Aturan awal untuk pengembangan:
+    // Izinkan baca dan tulis jika pengguna sudah terautentikasi (bahkan secara anonim).
+    // Untuk produksi, Anda harus memperketat aturan ini.
+    match /{document=**} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

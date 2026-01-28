@@ -54,12 +54,12 @@ export default function SantriPage() {
             skipEmptyLines: true,
             complete: (results) => {
                 try {
-                    const latestRegNumber = santri.reduce((max, s) => {
+                    const latestRegNumber = (santri || []).reduce((max, s) => {
                         const num = parseInt(s.registrationNumber.substring(4));
                         return num > max ? num : max;
                     }, 0);
 
-                    const newSantriList: Santri[] = results.data.map((row: any, index) => {
+                    const newSantriList: Omit<Santri, 'id'>[] = results.data.map((row: any, index) => {
                         const requiredColumns = ['name', 'gender', 'asalDaerah', 'nilai_bind', 'nilai_imla', 'nilai_alqu', 'nilai_berh'];
                         for (const col of requiredColumns) {
                             if (!row[col]) {
@@ -76,7 +76,6 @@ export default function SantriPage() {
                         const score = Math.round((nilai_bind + nilai_imla + nilai_alqu + nilai_berh) / 4);
 
                         return {
-                            id: `s_import_${new Date().getTime()}_${index}`,
                             registrationNumber: `2024${String(newRegNumber).padStart(3, '0')}`,
                             name: row.name,
                             gender: row.gender.toLowerCase() === 'putra' ? 'putra' : 'putri',

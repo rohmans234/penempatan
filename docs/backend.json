@@ -1,0 +1,100 @@
+{
+  "entities": {
+    "Kampus": {
+      "title": "Kampus",
+      "description": "Represents a campus location.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Name of the campus."
+        },
+        "lokasi": {
+          "type": "string",
+          "description": "Location of the campus."
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["putra", "putri"],
+          "description": "Gender accommodated by the campus."
+        },
+        "capacity": {
+          "type": "number",
+          "description": "Total capacity of the campus."
+        },
+        "quota": {
+          "type": "number",
+          "description": "Placement quota for new students."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "inactive"],
+          "description": "Status of the campus."
+        }
+      },
+      "required": ["name", "lokasi", "gender", "capacity", "quota", "status"]
+    },
+    "Santri": {
+      "title": "Santri",
+      "description": "Represents a student.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Full name of the student."
+        },
+        "registrationNumber": {
+          "type": "string",
+          "description": "Unique registration number."
+        },
+        "gender": {
+          "type": "string",
+          "enum": ["putra", "putri"],
+          "description": "Gender of the student."
+        },
+        "asalDaerah": {
+          "type": "string",
+          "description": "Student's region of origin."
+        },
+        "score": {
+          "type": "number",
+          "description": "Average score."
+        },
+        "nilai_bind": {
+          "type": "number"
+        },
+        "nilai_imla": {
+          "type": "number"
+        },
+        "nilai_alqu": {
+          "type": "number"
+        },
+        "nilai_berh": {
+          "type": "number"
+        },
+        "campusId": {
+          "type": ["string", "null"],
+          "description": "ID of the campus the student is placed in."
+        }
+      },
+      "required": ["name", "registrationNumber", "gender", "asalDaerah", "score", "nilai_bind", "nilai_imla", "nilai_alqu", "nilai_berh"]
+    }
+  },
+  "auth": {
+    "providers": ["anonymous"]
+  },
+  "firestore": {
+    "/kampus/{kampusId}": {
+      "schema": {
+        "$ref": "#/entities/Kampus"
+      },
+      "description": "Stores campus information."
+    },
+    "/santri/{santriId}": {
+      "schema": {
+        "$ref": "#/entities/Santri"
+      },
+      "description": "Stores student information."
+    }
+  }
+}

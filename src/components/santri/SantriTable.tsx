@@ -24,15 +24,8 @@ interface SantriTableProps {
 }
 
 export function SantriTable({ onEdit }: SantriTableProps) {
-  const { santri: contextSantri, kampusList, deleteSantri } = useAppContext();
-  const [isClient, setIsClient] = useState(false);
+  const { santri, kampusList, deleteSantri, loading } = useAppContext();
   const [deleteCandidate, setDeleteCandidate] = useState<Santri | null>(null);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
-
-  const santri = isClient ? contextSantri : [];
 
   const getCampusName = (campusId: string | null) => {
     if (!campusId) return <span className="text-muted-foreground">-</span>;
@@ -56,7 +49,7 @@ export function SantriTable({ onEdit }: SantriTableProps) {
         <TableCell><Skeleton className="h-4 w-[60px]" /></TableCell>
         <TableCell><Skeleton className="h-4 w-[50px]" /></TableCell>
         <TableCell><Skeleton className="h-4 w-[150px]" /></TableCell>
-        <TableCell><Skeleton className="h-8 w-8" /></TableCell>
+        <TableCell><Skeleton className="h-8 w-8 rounded-full" /></TableCell>
       </TableRow>
     ))
   );
@@ -77,12 +70,12 @@ export function SantriTable({ onEdit }: SantriTableProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {!isClient ? (
+            {loading ? (
               renderSkeleton()
             ) : santri.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="h-24 text-center">
-                  Data santri tidak tersedia.
+                  Data santri tidak tersedia. Silakan tambah santri atau impor dari CSV.
                 </TableCell>
               </TableRow>
             ) : (
