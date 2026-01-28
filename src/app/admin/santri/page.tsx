@@ -1,18 +1,43 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { SantriTable } from '@/components/santri/SantriTable';
-import { Upload } from 'lucide-react';
+import { Upload, PlusCircle } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { useAppContext } from '@/context/AppContext';
 import * as Papa from 'papaparse';
 import { Santri } from '@/lib/types';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { SantriForm } from '@/components/santri/SantriForm';
 
 export default function SantriPage() {
     const { toast } = useToast();
-    const { addSantri, santri } = useAppContext();
+    const { addSantri, bulkAddSantri, santri, updateSantri } = useAppContext();
     const fileInputRef = useRef<HTMLInputElement>(null);
+
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [editingSantri, setEditingSantri] = useState<Santri | null>(null);
+
+    const handleOpenDialog = (santri: Santri | null = null) => {
+        setEditingSantri(santri);
+        setIsDialogOpen(true);
+    };
+
+    const handleCloseDialog = () => {
+        setEditingSantri(null);
+        setIsDialogOpen(false);
+    };
+
+    const handleSubmit = (values: Omit<Santri, 'id' | 'campusId' | 'registrationNumber'>) => {
+        if (editingSantri) {
+            updateSantri({ ...editingSantri, ...values });
+        } else {
+            addSantri(values);
+        }
+        handleCloseDialog();
+    };
+
 
     const handleImportClick = () => {
         fileInputRef.current?.click();
@@ -50,7 +75,7 @@ export default function SantriPage() {
                         };
                     });
                     
-                    addSantri(newSantriList);
+                    bulkAddSantri(newSantriList);
 
                 } catch (error: any) {
                     toast({
@@ -78,9 +103,14 @@ export default function SantriPage() {
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
         <h2 className="text-3xl font-bold tracking-tight font-headline">Data Santri</h2>
-        <Button onClick={handleImportClick}>
-          <Upload className="mr-2 h-4 w-4" /> Impor CSV
-        </Button>
+        <div className="flex items-center gap-2">
+            <Button onClick={() => handleOpenDialog()}>
+                <PlusCircle className="mr-2 h-4 w-4" /> Tambah Santri
+            </Button>
+            <Button onClick={handleImportClick}>
+              <Upload className="mr-2 h-4 w-4" /> Impor CSV
+            </Button>
+        </div>
         <input
           type="file"
           ref={fileInputRef}
@@ -89,7 +119,15 @@ export default function SantriPage() {
           accept=".csv"
         />
       </div>
-      <SantriTable />
+      <SantriTable onEdit={handleOpenDialog} />
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent className="sm:max-w-[425px]">
+          <DialogHeader>
+            <DialogTitle>{editingSantri ? 'Edit Data Santri' : 'Tambah Santri Baru'}</DialogTitle>
+          </DialogHeader>
+          <SantriForm santri={editingSantri} onSubmit={handleSubmit} onClose={handleCloseDialog} />
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

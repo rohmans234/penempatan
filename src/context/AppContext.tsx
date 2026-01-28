@@ -12,8 +12,10 @@ interface AppContextType {
   addKampus: (kampus: Omit<Kampus, 'id'>) => void;
   updateKampus: (kampus: Kampus) => void;
   deleteKampus: (kampusId: string) => void;
-  addSantri: (newSantriList: Santri[]) => void;
+  addSantri: (santri: Omit<Santri, 'id' | 'campusId' | 'registrationNumber'>) => void;
+  bulkAddSantri: (newSantriList: Santri[]) => void;
   updateSantri: (santri: Santri) => void;
+  deleteSantri: (santriId: string) => void;
   findSantriByRegNum: (regNum: string) => Santri | undefined;
   runPlacement: () => void;
   resetPlacement: () => void;
@@ -42,7 +44,23 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     toast({ title: "Sukses", description: "Kampus berhasil dihapus.", variant: 'destructive' });
   };
 
-  const addSantri = (newSantriList: Santri[]) => {
+  const addSantri = (newSantriData: Omit<Santri, 'id' | 'campusId' | 'registrationNumber'>) => {
+    const latestRegNumber = santri.reduce((max, s) => {
+      const num = parseInt(s.registrationNumber.substring(4));
+      return isNaN(num) ? max : Math.max(max, num);
+    }, 0);
+
+    const newSantri: Santri = {
+      ...newSantriData,
+      id: `s_${new Date().getTime()}`,
+      registrationNumber: `2024${String(latestRegNumber + 1).padStart(3, '0')}`,
+      campusId: null,
+    };
+    setSantri(prev => [...prev, newSantri]);
+    toast({ title: "Sukses", description: "Santri baru berhasil ditambahkan." });
+  }
+
+  const bulkAddSantri = (newSantriList: Santri[]) => {
     const existingRegNumbers = new Set(santri.map(s => s.registrationNumber));
     const uniqueNewSantri = newSantriList.filter(s => !existingRegNumbers.has(s.registrationNumber));
     
@@ -52,8 +70,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
   const updateSantri = (updatedSantri: Santri) => {
     setSantri(prev => prev.map(s => s.id === updatedSantri.id ? updatedSantri : s));
+    toast({ title: "Sukses", description: "Data santri berhasil diperbarui." });
   };
   
+  const deleteSantri = (santriId: string) => {
+    setSantri(prev => prev.filter(s => s.id !== santriId));
+    toast({ title: "Sukses", description: "Data santri berhasil dihapus.", variant: 'destructive' });
+  };
+
   const findSantriByRegNum = (regNum: string) => {
     return santri.find(s => s.registrationNumber === regNum);
   };
@@ -70,13 +94,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const value = {
-    kampusList: kampusList,
+    kampusList,
     santri,
     addKampus,
     updateKampus,
     deleteKampus,
     addSantri,
+    bulkAddSantri,
     updateSantri,
+    deleteSantri,
     findSantriByRegNum,
     runPlacement,
     resetPlacement,
