@@ -1,12 +1,21 @@
 'use client';
 
-import { Pie, PieChart, ResponsiveContainer, Cell, Tooltip, Legend } from 'recharts';
+import { Pie, PieChart, Cell, Tooltip, Legend } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { ChartTooltipContent } from '@/components/ui/chart';
+import { ChartContainer, ChartTooltipContent, type ChartConfig } from '@/components/ui/chart';
 import { useAppContext } from '@/context/AppContext';
 import { useMemo } from 'react';
 
-const COLORS = ['hsl(var(--chart-1))', 'hsl(var(--chart-2))'];
+const chartConfig = {
+  Putra: {
+    label: 'Putra',
+    color: 'hsl(var(--chart-1))',
+  },
+  Putri: {
+    label: 'Putri',
+    color: 'hsl(var(--chart-2))',
+  },
+} satisfies ChartConfig;
 
 export function GenderDistributionChart() {
   const { santri } = useAppContext();
@@ -15,8 +24,8 @@ export function GenderDistributionChart() {
     const putraCount = santri.filter(s => s.gender === 'putra').length;
     const putriCount = santri.filter(s => s.gender === 'putri').length;
     return [
-      { name: 'Putra', value: putraCount },
-      { name: 'Putri', value: putriCount },
+      { name: 'Putra', value: putraCount, fill: 'var(--color-Putra)' },
+      { name: 'Putri', value: putriCount, fill: 'var(--color-Putri)' },
     ];
   }, [santri]);
   
@@ -27,11 +36,11 @@ export function GenderDistributionChart() {
         <CardDescription>Total jumlah santri berdasarkan gender.</CardDescription>
       </CardHeader>
       <CardContent>
-        <ResponsiveContainer width="100%" height={300}>
-          <PieChart>
+        <ChartContainer config={chartConfig} className="w-full h-[300px]">
+          <PieChart accessibilityLayer>
             <Tooltip
               cursor={{ fill: 'hsl(var(--muted))' }}
-              content={<ChartTooltipContent indicator="dot" />}
+              content={<ChartTooltipContent indicator="dot" nameKey="name" />}
             />
             <Pie
               data={chartData}
@@ -50,17 +59,16 @@ export function GenderDistributionChart() {
               }}
               outerRadius={110}
               innerRadius={60}
-              fill="#8884d8"
               paddingAngle={5}
               dataKey="value"
             >
               {chartData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                <Cell key={`cell-${index}`} fill={entry.fill} />
               ))}
             </Pie>
              <Legend wrapperStyle={{fontSize: "0.875rem"}}/>
           </PieChart>
-        </ResponsiveContainer>
+        </ChartContainer>
       </CardContent>
     </Card>
   );
