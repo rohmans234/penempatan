@@ -10,10 +10,12 @@ import * as Papa from 'papaparse';
 import { Santri } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { SantriForm, SantriFormValues } from '@/components/santri/SantriForm';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function SantriPage() {
     const { toast } = useToast();
     const { addSantri, bulkAddSantri, santri, updateSantri } = useAppContext();
+    const { userProfile } = useAuth();
     const fileInputRef = useRef<HTMLInputElement>(null);
 
     const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -30,12 +32,13 @@ export default function SantriPage() {
     };
 
     const handleSubmit = (values: SantriFormValues) => {
+        if (!userProfile) return;
         const score = Math.round((values.nilai_bind + values.nilai_imla + values.nilai_alqu + values.nilai_berh) / 4);
 
         if (editingSantri) {
-            updateSantri({ ...editingSantri, ...values, score });
+            updateSantri({ ...editingSantri, ...values, score }, userProfile);
         } else {
-            addSantri({ ...values, score });
+            addSantri({ ...values, score }, userProfile);
         }
         handleCloseDialog();
     };
@@ -47,7 +50,7 @@ export default function SantriPage() {
 
     const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
-        if (!file) return;
+        if (!file || !userProfile) return;
 
         Papa.parse(file, {
             header: true,
@@ -62,8 +65,8 @@ export default function SantriPage() {
                     const newSantriList: Omit<Santri, 'id'>[] = results.data.map((row: any, index) => {
                         const requiredColumns = ['name', 'gender', 'asalDaerah', 'nilai_bind', 'nilai_imla', 'nilai_alqu', 'nilai_berh'];
                         for (const col of requiredColumns) {
-                            if (!row[col]) {
-                                throw new Error(`Baris ${index + 2} tidak valid. Pastikan ada kolom ${requiredColumns.join(', ')}.`);
+                            if (row[col] === undefined || row[col] === '') {
+                                throw new Error(`Baris ${index + 2} tidak valid. Pastikan ada kolom ${requiredColumns.join(', ')} dan tidak kosong.`);
                             }
                         }
                         
@@ -89,7 +92,7 @@ export default function SantriPage() {
                         };
                     });
                     
-                    bulkAddSantri(newSantriList);
+                    bulkAddSantri(newSantriList, userProfile);
 
                 } catch (error: any) {
                     toast({

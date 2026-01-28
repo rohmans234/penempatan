@@ -4,6 +4,7 @@ import { AppProvider } from '@/context/AppContext';
 import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
+import { AuthProvider } from '@/context/AuthProvider';
 
 export const metadata: Metadata = {
   title: 'Penempatan Santri Gontor',
@@ -24,10 +25,12 @@ export default function RootLayout({
       </head>
       <body className={cn('font-body antialiased min-h-screen bg-background font-sans')}>
         <FirebaseClientProvider>
-          <AppProvider>
-            {children}
-            <Toaster />
-          </AppProvider>
+          <AuthProvider>
+            <AppProvider>
+              {children}
+              <Toaster />
+            </AppProvider>
+          </AuthProvider>
         </FirebaseClientProvider>
       </body>
     </html>

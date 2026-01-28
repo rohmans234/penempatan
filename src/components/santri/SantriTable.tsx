@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useMemo } from 'react';
 import {
   Table,
   TableBody,
@@ -17,7 +17,7 @@ import { MoreHorizontal, Edit, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from '@/components/ui/alert-dialog';
-
+import { useAuth } from '@/hooks/use-auth';
 
 interface SantriTableProps {
   onEdit: (santri: Santri) => void;
@@ -25,7 +25,21 @@ interface SantriTableProps {
 
 export function SantriTable({ onEdit }: SantriTableProps) {
   const { santri, kampusList, deleteSantri, loading } = useAppContext();
+  const { userProfile } = useAuth();
   const [deleteCandidate, setDeleteCandidate] = useState<Santri | null>(null);
+
+  const sortedSantri = useMemo(() => {
+    if (!santri) return [];
+    return [...santri].sort((a, b) => {
+        try {
+            const regNumA = parseInt(a.registrationNumber.substring(4));
+            const regNumB = parseInt(b.registrationNumber.substring(4));
+            return regNumA - regNumB;
+        } catch {
+            return a.registrationNumber.localeCompare(b.registrationNumber);
+        }
+    });
+  }, [santri]);
 
   const getCampusName = (campusId: string | null) => {
     if (!campusId) return <span className="text-muted-foreground">-</span>;
@@ -34,8 +48,8 @@ export function SantriTable({ onEdit }: SantriTableProps) {
   };
 
   const handleDelete = () => {
-    if (deleteCandidate) {
-      deleteSantri(deleteCandidate.id);
+    if (deleteCandidate && userProfile) {
+      deleteSantri(deleteCandidate.id, userProfile);
       setDeleteCandidate(null);
     }
   };
@@ -72,14 +86,14 @@ export function SantriTable({ onEdit }: SantriTableProps) {
           <TableBody>
             {loading ? (
               renderSkeleton()
-            ) : santri.length === 0 ? (
+            ) : sortedSantri.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="h-24 text-center">
                   Data santri tidak tersedia. Silakan tambah santri atau impor dari CSV.
                 </TableCell>
               </TableRow>
             ) : (
-              santri.map((s) => (
+              sortedSantri.map((s) => (
                 <TableRow key={s.id}>
                   <TableCell className="font-medium">{s.name}</TableCell>
                   <TableCell>{s.registrationNumber}</TableCell>

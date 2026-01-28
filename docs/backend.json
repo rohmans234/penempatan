@@ -78,10 +78,57 @@
         }
       },
       "required": ["name", "registrationNumber", "gender", "asalDaerah", "score", "nilai_bind", "nilai_imla", "nilai_alqu", "nilai_berh"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user profile information.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "superadmin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "Activity Log",
+      "description": "Logs admin activities.",
+      "type": "object",
+      "properties": {
+        "adminEmail": {
+          "type": "string"
+        },
+        "action": {
+          "type": "string"
+        },
+        "entity": {
+          "type": "string"
+        },
+        "entityId": {
+          "type": "string"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "details": {
+          "type": "object"
+        }
+      },
+      "required": ["adminEmail", "action", "entity", "timestamp"]
     }
   },
   "auth": {
-    "providers": ["anonymous"]
+    "providers": ["emailPassword"]
   },
   "firestore": {
     "/kampus/{kampusId}": {
@@ -95,6 +142,18 @@
         "$ref": "#/entities/Santri"
       },
       "description": "Stores student information."
+    },
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Stores user profiles, linking auth UID to roles and other data."
+    },
+    "/activityLogs/{logId}": {
+      "schema": {
+        "$ref": "#/entities/ActivityLog"
+      },
+      "description": "Stores a log of all administrative actions."
     }
   }
 }

@@ -1,3 +1,5 @@
+import { Timestamp } from "firebase/firestore";
+
 export interface Kampus {
   id: string;
   name: string;
@@ -20,4 +22,22 @@ export interface Santri {
   nilai_alqu: number;
   nilai_berh: number;
   campusId: string | null;
+}
+
+export interface UserProfile {
+  id: string;
+  uid: string;
+  email: string;
+  role: 'admin' | 'superadmin';
+  createdAt: Timestamp;
+}
+
+export interface ActivityLog {
+  id: string;
+  adminEmail: string;
+  action: 'create' | 'update' | 'delete' | 'placement' | 'reset';
+  entity: 'kampus' | 'santri' | 'placement';
+  entityId?: string;
+  timestamp: Timestamp;
+  details?: Record<string, any>;
 }

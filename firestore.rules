@@ -2,11 +2,45 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Aturan awal untuk pengembangan:
-    // Izinkan baca dan tulis jika pengguna sudah terautentikasi (bahkan secara anonim).
-    // Untuk produksi, Anda harus memperketat aturan ini.
+    
+    function isSuperAdmin() {
+      return getUserData(request.auth.uid).role == 'superadmin';
+    }
+
+    function isAdmin() {
+      let role = getUserData(request.auth.uid).role;
+      return role == 'admin' || role == 'superadmin';
+    }
+    
+    function getUserData(userId) {
+      return get(/databases/$(database)/documents/users/$(userId)).data;
+    }
+
+    // By default, deny all reads and writes
     match /{document=**} {
-      allow read, write: if request.auth != null;
+      allow read, write: if false;
+    }
+
+    // Admins can manage santri and kampus data
+    match /kampus/{kampusId} {
+      allow read, write: if isAdmin();
+    }
+    match /santri/{santriId} {
+      allow read, write: if isAdmin();
+    }
+    
+    // Users can read their own profile, superadmins can read/write/list any profile.
+    // Any authenticated user can list users to check for role.
+    match /users/{userId} {
+      allow get: if request.auth.uid == userId || isSuperAdmin();
+      allow list: if request.auth != null;
+      allow create, update, delete: if isSuperAdmin();
+    }
+    
+    // Admins can create activity logs, superadmins can read them
+    match /activityLogs/{logId} {
+      allow create: if isAdmin();
+      allow list, get: if isSuperAdmin();
     }
   }
 }

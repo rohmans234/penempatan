@@ -30,6 +30,7 @@ import { Badge } from '@/components/ui/badge';
 import { MoreHorizontal, Edit, Trash2 } from 'lucide-react';
 import { Kampus } from '@/lib/types';
 import { useAppContext } from '@/context/AppContext';
+import { useAuth } from '@/hooks/use-auth';
 
 interface CampusTableProps {
   onEdit: (campus: Kampus) => void;
@@ -37,11 +38,12 @@ interface CampusTableProps {
 
 export function CampusTable({ onEdit }: CampusTableProps) {
   const { kampusList, deleteKampus } = useAppContext();
+  const { userProfile } = useAuth();
   const [deleteCandidate, setDeleteCandidate] = useState<Kampus | null>(null);
 
   const handleDelete = () => {
-    if (deleteCandidate) {
-      deleteKampus(deleteCandidate.id);
+    if (deleteCandidate && userProfile) {
+      deleteKampus(deleteCandidate.id, userProfile);
       setDeleteCandidate(null);
     }
   };

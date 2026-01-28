@@ -10,7 +10,7 @@ export default function Home() {
       <header className="flex items-center justify-between px-4 sm:px-6 md:px-8 h-20 shrink-0">
         <Logo />
         <Button variant="outline" asChild>
-          <Link href="/admin/dashboard">
+          <Link href="/login">
             <LogIn className="mr-2 h-4 w-4" />
             Login Staff
           </Link>

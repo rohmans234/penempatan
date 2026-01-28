@@ -8,11 +8,13 @@ import { CampusTable } from '@/components/campuses/CampusTable';
 import { CampusForm } from '@/components/campuses/CampusForm';
 import { useAppContext } from '@/context/AppContext';
 import { Kampus } from '@/lib/types';
+import { useAuth } from '@/hooks/use-auth';
 
 export default function CampusesPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingKampus, setEditingKampus] = useState<Kampus | null>(null);
   const { addKampus, updateKampus } = useAppContext();
+  const { userProfile } = useAuth();
 
   const handleOpenDialog = (kampus: Kampus | null = null) => {
     setEditingKampus(kampus);
@@ -25,10 +27,11 @@ export default function CampusesPage() {
   };
 
   const handleSubmit = (values: Omit<Kampus, 'id'>) => {
+    if (!userProfile) return;
     if (editingKampus) {
-      updateKampus({ ...editingKampus, ...values });
+      updateKampus({ ...editingKampus, ...values }, userProfile);
     } else {
-      addKampus(values);
+      addKampus(values, userProfile);
     }
     handleCloseDialog();
   };

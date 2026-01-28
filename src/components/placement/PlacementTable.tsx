@@ -22,15 +22,16 @@ import { useMemo } from 'react';
 
 interface PlacementTableProps {
   santriList: Santri[];
+  onPlacementChange: (santri: Santri, newCampusId: string | null) => void;
 }
 
-export function PlacementTable({ santriList }: PlacementTableProps) {
-  const { kampusList, updateSantri } = useAppContext();
+export function PlacementTable({ santriList, onPlacementChange }: PlacementTableProps) {
+  const { kampusList } = useAppContext();
 
-  const handlePlacementChange = (santriId: string, newCampusId: string) => {
+  const handleValueChange = (santriId: string, newCampusId: string) => {
     const santriToUpdate = santriList.find(s => s.id === santriId);
     if (santriToUpdate) {
-      updateSantri({ ...santriToUpdate, campusId: newCampusId === 'unplaced' ? null : newCampusId });
+      onPlacementChange(santriToUpdate, newCampusId === 'unplaced' ? null : newCampusId);
     }
   };
 
@@ -69,7 +70,7 @@ export function PlacementTable({ santriList }: PlacementTableProps) {
                 <TableCell>
                   <Select
                     value={s.campusId ?? 'unplaced'}
-                    onValueChange={(value) => handlePlacementChange(s.id, value)}
+                    onValueChange={(value) => handleValueChange(s.id, value)}
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Pilih kampus" />
