@@ -7,19 +7,19 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Search, Building, Info, CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Santri, Campus } from '@/lib/types';
+import { Santri, Kulliyah } from '@/lib/types';
 
 export function ResultChecker() {
   const [regNum, setRegNum] = useState('');
-  const [result, setResult] = useState<{ santri: Santri; campus: Campus | null } | null>(null);
+  const [result, setResult] = useState<{ santri: Santri; kulliyah: Kulliyah | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const { findSantriByRegNum, campuses } = useAppContext();
+  const { findSantriByRegNum, kulliyat } = useAppContext();
 
   const handleCheck = (e: React.FormEvent) => {
     e.preventDefault();
     if (!regNum) {
-      setError('Please enter a registration number.');
+      setError('Silakan masukkan nomor pendaftaran.');
       return;
     }
 
@@ -31,13 +31,13 @@ export function ResultChecker() {
       const santri = findSantriByRegNum(regNum);
       if (santri) {
         if (santri.campusId) {
-          const campus = campuses.find(c => c.id === santri.campusId);
-          setResult({ santri, campus: campus || null });
+          const kulliyah = kulliyat.find(c => c.id === santri.campusId);
+          setResult({ santri, kulliyah: kulliyah || null });
         } else {
-          setResult({ santri, campus: null });
+          setResult({ santri, kulliyah: null });
         }
       } else {
-        setError('Registration number not found.');
+        setError('Nomor pendaftaran tidak ditemukan.');
       }
       setLoading(false);
     }, 1000); // Simulate network delay
@@ -49,9 +49,9 @@ export function ResultChecker() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Search className="h-5 w-5" />
-            Check Placement Result
+            Cek Hasil Penempatan
           </CardTitle>
-          <CardDescription>Enter your registration number to see the result.</CardDescription>
+          <CardDescription>Masukkan nomor pendaftaran Anda untuk melihat hasilnya.</CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleCheck} className="space-y-4">
@@ -66,7 +66,7 @@ export function ResultChecker() {
             </div>
             <Button type="submit" className="w-full" disabled={loading}>
               {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {loading ? 'Checking...' : 'Check Result'}
+              {loading ? 'Mengecek...' : 'Cek Hasil'}
             </Button>
           </form>
 
@@ -80,24 +80,24 @@ export function ResultChecker() {
 
           {result && (
             <div className="mt-6 border-t pt-4">
-              {result.campus ? (
+              {result.kulliyah ? (
                 <Alert variant="default" className="bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800">
                   <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" />
-                  <AlertTitle className="text-green-800 dark:text-green-300">Congratulations, {result.santri.name}!</AlertTitle>
+                  <AlertTitle className="text-green-800 dark:text-green-300">Selamat, {result.santri.name}!</AlertTitle>
                   <AlertDescription className="text-green-700 dark:text-green-400">
-                    <p className="font-semibold">You have been placed at:</p>
+                    <p className="font-semibold">Anda telah ditempatkan di:</p>
                     <div className="flex items-center gap-2 mt-2">
                       <Building className="h-4 w-4" />
-                      <span>{result.campus.name}</span>
+                      <span>{result.kulliyah.name}</span>
                     </div>
                   </AlertDescription>
                 </Alert>
               ) : (
                 <Alert>
                   <Info className="h-4 w-4" />
-                  <AlertTitle>Result for {result.santri.name}</AlertTitle>
+                  <AlertTitle>Hasil untuk {result.santri.name}</AlertTitle>
                   <AlertDescription>
-                    The placement result is not yet available or has not been finalized. Please check back later.
+                    Hasil penempatan belum tersedia atau belum final. Silakan cek kembali nanti.
                   </AlertDescription>
                 </Alert>
               )}

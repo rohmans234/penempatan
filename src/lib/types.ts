@@ -1,4 +1,4 @@
-export interface Campus {
+export interface Kulliyah {
   id: string;
   name: string;
   gender: 'putra' | 'putri';

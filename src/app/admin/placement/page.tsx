@@ -19,24 +19,24 @@ export default function PlacementPage() {
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight font-headline">Placement Review & Correction</h2>
+        <h2 className="text-3xl font-bold tracking-tight font-headline">Tinjau & Koreksi Penempatan</h2>
         <div className="flex gap-2">
             <Button variant="outline" onClick={resetPlacement}>
-                <RefreshCw className="mr-2 h-4 w-4" /> Reset All
+                <RefreshCw className="mr-2 h-4 w-4" /> Reset Semua
             </Button>
             <Button onClick={runPlacement}>
-                <Bot className="mr-2 h-4 w-4" /> Run Auto-Placement
+                <Bot className="mr-2 h-4 w-4" /> Jalankan Penempatan Otomatis
             </Button>
         </div>
       </div>
       <p className="text-muted-foreground">
-        Review the results of the placement algorithm. You can manually adjust the assigned campus for any santri using the dropdown menu in the table.
+        Tinjau hasil algoritma penempatan. Anda dapat menyesuaikan kulliyah yang ditetapkan untuk setiap santri secara manual menggunakan menu dropdown di tabel.
       </p>
 
       <Tabs defaultValue="placed" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="placed">Placed ({placedSantri.length})</TabsTrigger>
-          <TabsTrigger value="unplaced">Unplaced ({unplacedSantri.length})</TabsTrigger>
+          <TabsTrigger value="placed">Ditempatkan ({placedSantri.length})</TabsTrigger>
+          <TabsTrigger value="unplaced">Belum Ditempatkan ({unplacedSantri.length})</TabsTrigger>
         </TabsList>
         <TabsContent value="placed">
             <PlacementTable santriList={placedSantri} />

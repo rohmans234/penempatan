@@ -23,8 +23,8 @@ export function GenderDistributionChart() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Gender Distribution</CardTitle>
-        <CardDescription>Total number of santri by gender.</CardDescription>
+        <CardTitle>Distribusi Gender</CardTitle>
+        <CardDescription>Total jumlah santri berdasarkan gender.</CardDescription>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={300}>

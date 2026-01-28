@@ -12,12 +12,12 @@ import { Badge } from '@/components/ui/badge';
 import { useAppContext } from '@/context/AppContext';
 
 export function SantriTable() {
-  const { santri, campuses } = useAppContext();
+  const { santri, kulliyat } = useAppContext();
 
   const getCampusName = (campusId: string | null) => {
     if (!campusId) return <span className="text-muted-foreground">-</span>;
-    const campus = campuses.find(c => c.id === campusId);
-    return campus ? campus.name : <span className="text-destructive">Unknown</span>;
+    const campus = kulliyat.find(c => c.id === campusId);
+    return campus ? campus.name : <span className="text-destructive">Tidak Diketahui</span>;
   };
 
   return (
@@ -25,18 +25,18 @@ export function SantriTable() {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Registration No.</TableHead>
+            <TableHead>Nama</TableHead>
+            <TableHead>No. Pendaftaran</TableHead>
             <TableHead>Gender</TableHead>
-            <TableHead>Score</TableHead>
-            <TableHead>Placement</TableHead>
+            <TableHead>Skor</TableHead>
+            <TableHead>Penempatan</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {santri.length === 0 ? (
             <TableRow>
               <TableCell colSpan={5} className="h-24 text-center">
-                No santri data available.
+                Data santri tidak tersedia.
               </TableCell>
             </TableRow>
           ) : (

@@ -13,11 +13,11 @@ const Logo = ({ className }: { className?: string }) => (
       strokeLinejoin="round"
       className="h-7 w-7 mr-2 text-primary"
     >
-      <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-      <path d="m12 13-2-2 2-2" />
-      <path d="m16 17-2-2 2-2" />
+        <path d="M4 22V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14" />
+        <path d="M12 2L12 6" />
+        <path d="M18 6a6 6 0 0 0-12 0" />
     </svg>
-    <span className="font-headline">SantriPlacement Pro</span>
+    <span className="font-headline">GontorPlacement</span>
   </div>
 );
 

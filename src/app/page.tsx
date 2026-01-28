@@ -15,22 +15,23 @@ export default function Home() {
                 strokeLinejoin="round"
                 className="h-16 w-16 text-primary"
             >
-                <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-                <path d="m9 9 2 2 4-4" />
-                <path d="m12 13-2-2 2-2" />
+                <path d="M4 22V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14" />
+                <path d="M12 2L12 6" />
+                <path d="M18 6a6 6 0 0 0-12 0" />
+                <path d="M14 22V12h-4v10" />
             </svg>
         </div>
         <h1 className="text-4xl font-bold tracking-tight text-gray-900 dark:text-gray-50 sm:text-5xl font-headline">
-          SantriPlacement Pro
+          Penempatan Santri Gontor
         </h1>
         <p className="mt-4 text-lg text-gray-600 dark:text-gray-300">
-          Check your santri placement results quickly and easily.
+          Cek hasil penempatan santri Anda dengan cepat dan mudah.
         </p>
 
         <ResultChecker />
        </div>
        <footer className="absolute bottom-4 text-center text-sm text-gray-500 dark:text-gray-400">
-          <p>Powered by SantriPlacement Pro. &copy; {new Date().getFullYear()}</p>
+          <p>Didukung oleh Pondok Modern Gontor. &copy; {new Date().getFullYear()}</p>
        </footer>
     </main>
   );

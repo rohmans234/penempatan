@@ -5,8 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'SantriPlacement Pro',
-  description: 'Automated placement system for santri.',
+  title: 'Penempatan Santri Gontor',
+  description: 'Sistem penempatan santri otomatis Pondok Modern Gontor.',
 };
 
 export default function RootLayout({

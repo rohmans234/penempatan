@@ -25,7 +25,7 @@ interface PlacementTableProps {
 }
 
 export function PlacementTable({ santriList }: PlacementTableProps) {
-  const { campuses, updateSantri } = useAppContext();
+  const { kulliyat, updateSantri } = useAppContext();
 
   const handlePlacementChange = (santriId: string, newCampusId: string) => {
     const santriToUpdate = santriList.find(s => s.id === santriId);
@@ -34,26 +34,26 @@ export function PlacementTable({ santriList }: PlacementTableProps) {
     }
   };
 
-  const relevantCampuses = useMemo(() => {
-    return campuses.filter(c => c.status === 'active');
-  }, [campuses]);
+  const relevantKulliyat = useMemo(() => {
+    return kulliyat.filter(c => c.status === 'active');
+  }, [kulliyat]);
 
   return (
     <div className="rounded-lg border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Name</TableHead>
+            <TableHead>Nama</TableHead>
             <TableHead>Gender</TableHead>
-            <TableHead>Score</TableHead>
-            <TableHead className="w-[250px]">Assigned Campus</TableHead>
+            <TableHead>Skor</TableHead>
+            <TableHead className="w-[250px]">Kulliyah Penempatan</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {santriList.length === 0 ? (
             <TableRow>
               <TableCell colSpan={4} className="h-24 text-center">
-                No santri in this category.
+                Tidak ada santri dalam kategori ini.
               </TableCell>
             </TableRow>
           ) : (
@@ -72,13 +72,13 @@ export function PlacementTable({ santriList }: PlacementTableProps) {
                     onValueChange={(value) => handlePlacementChange(s.id, value)}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select campus" />
+                      <SelectValue placeholder="Pilih kulliyah" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="unplaced">
-                        <span className="text-muted-foreground">-- Unplaced --</span>
+                        <span className="text-muted-foreground">-- Belum Ditempatkan --</span>
                       </SelectItem>
-                      {relevantCampuses
+                      {relevantKulliyat
                         .filter(c => c.gender === s.gender)
                         .map(c => (
                           <SelectItem key={c.id} value={c.id}>

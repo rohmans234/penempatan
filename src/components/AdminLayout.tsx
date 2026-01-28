@@ -9,9 +9,9 @@ import { Button } from '@/components/ui/button';
 
 const navItems = [
   { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/admin/campuses', icon: Building, label: 'Campuses' },
+  { href: '/admin/campuses', icon: Building, label: 'Kulliyat' },
   { href: '/admin/santri', icon: Users, label: 'Santri' },
-  { href: '/admin/placement', icon: ArrowRightLeft, label: 'Placement' },
+  { href: '/admin/placement', icon: ArrowRightLeft, label: 'Penempatan' },
 ];
 
 const AdminSidebar = () => {
@@ -40,7 +40,7 @@ const AdminSidebar = () => {
       <div className="mt-auto p-4 border-t">
          <Button variant="outline" className="w-full" asChild>
             <Link href="/">
-              <BookOpenCheck className="mr-2 h-4 w-4" /> Public View
+              <BookOpenCheck className="mr-2 h-4 w-4" /> Tampilan Publik
             </Link>
          </Button>
       </div>

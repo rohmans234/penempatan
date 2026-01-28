@@ -28,20 +28,20 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { MoreHorizontal, Edit, Trash2 } from 'lucide-react';
-import { Campus } from '@/lib/types';
+import { Kulliyah } from '@/lib/types';
 import { useAppContext } from '@/context/AppContext';
 
 interface CampusTableProps {
-  onEdit: (campus: Campus) => void;
+  onEdit: (campus: Kulliyah) => void;
 }
 
 export function CampusTable({ onEdit }: CampusTableProps) {
-  const { campuses, deleteCampus } = useAppContext();
-  const [deleteCandidate, setDeleteCandidate] = useState<Campus | null>(null);
+  const { kulliyat, deleteKulliyah } = useAppContext();
+  const [deleteCandidate, setDeleteCandidate] = useState<Kulliyah | null>(null);
 
   const handleDelete = () => {
     if (deleteCandidate) {
-      deleteCampus(deleteCandidate.id);
+      deleteKulliyah(deleteCandidate.id);
       setDeleteCandidate(null);
     }
   };
@@ -52,16 +52,16 @@ export function CampusTable({ onEdit }: CampusTableProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Name</TableHead>
+              <TableHead>Nama</TableHead>
               <TableHead>Gender</TableHead>
-              <TableHead>Capacity</TableHead>
-              <TableHead>Quota</TableHead>
+              <TableHead>Kapasitas</TableHead>
+              <TableHead>Kuota</TableHead>
               <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead className="text-right">Aksi</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {campuses.map((campus) => (
+            {kulliyat.map((campus) => (
               <TableRow key={campus.id}>
                 <TableCell className="font-medium">{campus.name}</TableCell>
                 <TableCell>
@@ -80,7 +80,7 @@ export function CampusTable({ onEdit }: CampusTableProps) {
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button variant="ghost" className="h-8 w-8 p-0">
-                        <span className="sr-only">Open menu</span>
+                        <span className="sr-only">Buka menu</span>
                         <MoreHorizontal className="h-4 w-4" />
                       </Button>
                     </DropdownMenuTrigger>
@@ -91,7 +91,7 @@ export function CampusTable({ onEdit }: CampusTableProps) {
                       </DropdownMenuItem>
                       <DropdownMenuItem onClick={() => setDeleteCandidate(campus)} className="text-destructive focus:text-destructive focus:bg-destructive/10">
                         <Trash2 className="mr-2 h-4 w-4" />
-                        Delete
+                        Hapus
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
@@ -105,15 +105,15 @@ export function CampusTable({ onEdit }: CampusTableProps) {
       <AlertDialog open={!!deleteCandidate} onOpenChange={() => setDeleteCandidate(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+            <AlertDialogTitle>Apakah Anda yakin?</AlertDialogTitle>
             <AlertDialogDescription>
-              This action cannot be undone. This will permanently delete the campus "{deleteCandidate?.name}".
+              Tindakan ini tidak dapat dibatalkan. Ini akan menghapus kulliyah "{deleteCandidate?.name}" secara permanen.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>Batal</AlertDialogCancel>
             <AlertDialogAction onClick={handleDelete} className="bg-destructive hover:bg-destructive/90">
-              Delete
+              Hapus
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

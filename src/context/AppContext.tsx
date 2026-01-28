@@ -1,17 +1,17 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { Campus, Santri } from '@/lib/types';
-import { initialCampuses, initialSantri } from '@/lib/data';
+import { Kulliyah, Santri } from '@/lib/types';
+import { initialKulliyat, initialSantri } from '@/lib/data';
 import { runPlacementAlgorithm } from '@/lib/placement';
 import { useToast } from "@/hooks/use-toast";
 
 interface AppContextType {
-  campuses: Campus[];
+  kulliyat: Kulliyah[];
   santri: Santri[];
-  addCampus: (campus: Omit<Campus, 'id'>) => void;
-  updateCampus: (campus: Campus) => void;
-  deleteCampus: (campusId: string) => void;
+  addKulliyah: (kulliyah: Omit<Kulliyah, 'id'>) => void;
+  updateKulliyah: (kulliyah: Kulliyah) => void;
+  deleteKulliyah: (kulliyahId: string) => void;
   addSantri: (newSantriList: Santri[]) => void;
   updateSantri: (santri: Santri) => void;
   findSantriByRegNum: (regNum: string) => Santri | undefined;
@@ -22,24 +22,24 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  const [campuses, setCampuses] = useState<Campus[]>(initialCampuses);
+  const [kulliyat, setKulliyat] = useState<Kulliyah[]>(initialKulliyat);
   const [santri, setSantri] = useState<Santri[]>(initialSantri);
   const { toast } = useToast();
 
-  const addCampus = (campus: Omit<Campus, 'id'>) => {
-    const newCampus = { ...campus, id: `c${new Date().getTime()}` };
-    setCampuses(prev => [...prev, newCampus]);
-    toast({ title: "Success", description: "Campus added successfully." });
+  const addKulliyah = (kulliyah: Omit<Kulliyah, 'id'>) => {
+    const newKulliyah = { ...kulliyah, id: `c${new Date().getTime()}` };
+    setKulliyat(prev => [...prev, newKulliyah]);
+    toast({ title: "Sukses", description: "Kulliyah berhasil ditambahkan." });
   };
 
-  const updateCampus = (updatedCampus: Campus) => {
-    setCampuses(prev => prev.map(c => c.id === updatedCampus.id ? updatedCampus : c));
-    toast({ title: "Success", description: "Campus updated successfully." });
+  const updateKulliyah = (updatedKulliyah: Kulliyah) => {
+    setKulliyat(prev => prev.map(c => c.id === updatedKulliyah.id ? updatedKulliyah : c));
+    toast({ title: "Sukses", description: "Kulliyah berhasil diperbarui." });
   };
 
-  const deleteCampus = (campusId: string) => {
-    setCampuses(prev => prev.filter(c => c.id !== campusId));
-    toast({ title: "Success", description: "Campus deleted successfully.", variant: 'destructive' });
+  const deleteKulliyah = (kulliyahId: string) => {
+    setKulliyat(prev => prev.filter(c => c.id !== kulliyahId));
+    toast({ title: "Sukses", description: "Kulliyah berhasil dihapus.", variant: 'destructive' });
   };
 
   const addSantri = (newSantriList: Santri[]) => {
@@ -47,7 +47,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const uniqueNewSantri = newSantriList.filter(s => !existingRegNumbers.has(s.registrationNumber));
     
     setSantri(prev => [...prev, ...uniqueNewSantri]);
-    toast({ title: "Success", description: `${uniqueNewSantri.length} santri imported successfully.` });
+    toast({ title: "Sukses", description: `${uniqueNewSantri.length} santri berhasil diimpor.` });
   };
 
   const updateSantri = (updatedSantri: Santri) => {
@@ -59,22 +59,22 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
   
   const runPlacement = () => {
-    const updatedSantri = runPlacementAlgorithm([...santri], [...campuses]);
+    const updatedSantri = runPlacementAlgorithm([...santri], [...kulliyat]);
     setSantri(updatedSantri);
-    toast({ title: "Placement Complete", description: "The automatic placement algorithm has finished." });
+    toast({ title: "Penempatan Selesai", description: "Algoritma penempatan otomatis telah selesai." });
   };
 
   const resetPlacement = () => {
     setSantri(prev => prev.map(s => ({...s, campusId: null})));
-    toast({ title: "Placement Reset", description: "All santri placements have been reset." });
+    toast({ title: "Penempatan Direset", description: "Semua penempatan santri telah direset." });
   }
 
   const value = {
-    campuses,
+    kulliyat,
     santri,
-    addCampus,
-    updateCampus,
-    deleteCampus,
+    addKulliyah,
+    updateKulliyah,
+    deleteKulliyah,
     addSantri,
     updateSantri,
     findSantriByRegNum,

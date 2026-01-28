@@ -7,25 +7,25 @@ import { useAppContext } from '@/context/AppContext';
 import { useMemo } from 'react';
 
 export function CampusDistributionChart() {
-  const { santri, campuses } = useAppContext();
+  const { santri, kulliyat } = useAppContext();
 
   const chartData = useMemo(() => {
-    const activeCampuses = campuses.filter(c => c.status === 'active');
-    return activeCampuses.map(campus => {
-      const placedCount = santri.filter(s => s.campusId === campus.id).length;
+    const activeKulliyat = kulliyat.filter(c => c.status === 'active');
+    return activeKulliyat.map(kulliyah => {
+      const placedCount = santri.filter(s => s.campusId === kulliyah.id).length;
       return {
-        name: campus.name.replace('Kampus ', '').replace('Putra', 'P').replace('Putri', 'W'),
-        placed: placedCount,
-        quota: campus.quota,
+        name: kulliyah.name.replace('Kulliyah ', '').replace('Putra', 'P').replace('Putri', 'W'),
+        Ditempatkan: placedCount,
+        Kuota: kulliyah.quota,
       };
     });
-  }, [santri, campuses]);
+  }, [santri, kulliyat]);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Campus Distribution</CardTitle>
-        <CardDescription>Number of santri placed in each active campus.</CardDescription>
+        <CardTitle>Distribusi Kulliyat</CardTitle>
+        <CardDescription>Jumlah santri yang ditempatkan di setiap kulliyah aktif.</CardDescription>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={300}>
@@ -38,8 +38,8 @@ export function CampusDistributionChart() {
               content={<ChartTooltipContent indicator="dot" />}
             />
             <Legend wrapperStyle={{fontSize: "0.875rem"}}/>
-            <Bar dataKey="placed" fill="hsl(var(--primary))" name="Placed" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="quota" fill="hsl(var(--accent))" name="Quota" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="Ditempatkan" fill="hsl(var(--primary))" name="Ditempatkan" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="Kuota" fill="hsl(var(--accent))" name="Kuota" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </CardContent>

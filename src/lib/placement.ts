@@ -1,6 +1,6 @@
-import type { Santri, Campus } from './types';
+import type { Santri, Kulliyah } from './types';
 
-export function runPlacementAlgorithm(santriList: Santri[], campusList: Campus[]): Santri[] {
+export function runPlacementAlgorithm(santriList: Santri[], kulliyahList: Kulliyah[]): Santri[] {
   // Reset previous placements
   const unplacedSantri = santriList.map(s => ({ ...s, campusId: null }));
 
@@ -12,32 +12,32 @@ export function runPlacementAlgorithm(santriList: Santri[], campusList: Campus[]
     .filter(s => s.gender === 'putri')
     .sort((a, b) => b.score - a.score);
 
-  const putraCampuses = campusList.filter(c => c.gender === 'putra' && c.status === 'active' && c.quota > 0);
-  const putriCampuses = campusList.filter(c => c.gender === 'putri' && c.status === 'active' && c.quota > 0);
+  const putraKulliyat = kulliyahList.filter(c => c.gender === 'putra' && c.status === 'active' && c.quota > 0);
+  const putriKulliyat = kulliyahList.filter(c => c.gender === 'putri' && c.status === 'active' && c.quota > 0);
 
-  const campusPlacements: Record<string, string[]> = campusList.reduce((acc, campus) => {
-    acc[campus.id] = [];
+  const kulliyahPlacements: Record<string, string[]> = kulliyahList.reduce((acc, kulliyah) => {
+    acc[kulliyah.id] = [];
     return acc;
   }, {} as Record<string, string[]>);
 
   // Round-robin placement for putra
-  let currentPutraCampusIndex = 0;
+  let currentPutraKulliyahIndex = 0;
   for (const santri of putraSantri) {
-    if (putraCampuses.length === 0) break;
+    if (putraKulliyat.length === 0) break;
 
     let placed = false;
     let attempts = 0;
 
-    while (!placed && attempts < putraCampuses.length) {
-      const campus = putraCampuses[currentPutraCampusIndex];
-      if (campusPlacements[campus.id].length < campus.quota) {
-        campusPlacements[campus.id].push(santri.id);
-        santri.campusId = campus.id;
+    while (!placed && attempts < putraKulliyat.length) {
+      const kulliyah = putraKulliyat[currentPutraKulliyahIndex];
+      if (kulliyahPlacements[kulliyah.id].length < kulliyah.quota) {
+        kulliyahPlacements[kulliyah.id].push(santri.id);
+        santri.campusId = kulliyah.id;
         placed = true;
       }
 
-      currentPutraCampusIndex = (currentPutraCampusIndex + 1) % putraCampuses.length;
-      if (!placed && attempts === putraCampuses.length -1) {
+      currentPutraKulliyahIndex = (currentPutraKulliyahIndex + 1) % putraKulliyat.length;
+      if (!placed && attempts === putraKulliyat.length -1) {
         break;
       }
       attempts++;
@@ -45,23 +45,23 @@ export function runPlacementAlgorithm(santriList: Santri[], campusList: Campus[]
   }
 
   // Round-robin placement for putri
-  let currentPutriCampusIndex = 0;
+  let currentPutriKulliyahIndex = 0;
   for (const santri of putriSantri) {
-    if (putriCampuses.length === 0) break;
+    if (putriKulliyat.length === 0) break;
 
     let placed = false;
     let attempts = 0;
 
-    while (!placed && attempts < putriCampuses.length) {
-      const campus = putriCampuses[currentPutriCampusIndex];
-      if (campusPlacements[campus.id].length < campus.quota) {
-        campusPlacements[campus.id].push(santri.id);
-        santri.campusId = campus.id;
+    while (!placed && attempts < putriKulliyat.length) {
+      const kulliyah = putriKulliyat[currentPutriKulliyahIndex];
+      if (kulliyahPlacements[kulliyah.id].length < kulliyah.quota) {
+        kulliyahPlacements[kulliyah.id].push(santri.id);
+        santri.campusId = kulliyah.id;
         placed = true;
       }
       
-      currentPutriCampusIndex = (currentPutriCampusIndex + 1) % putriCampuses.length;
-      if (!placed && attempts === putriCampuses.length - 1) {
+      currentPutriKulliyahIndex = (currentPutriKulliyahIndex + 1) % putriKulliyat.length;
+      if (!placed && attempts === putriKulliyat.length - 1) {
         break;
       }
       attempts++;

@@ -10,17 +10,17 @@ export default function SantriPage() {
 
     const handleImportClick = () => {
         toast({
-            title: "Feature Not Implemented",
-            description: "CSV import functionality will be available in a future update.",
+            title: "Fitur Belum Tersedia",
+            description: "Fungsionalitas impor CSV akan tersedia di pembaruan mendatang.",
         })
     }
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
       <div className="flex items-center justify-between space-y-2">
-        <h2 className="text-3xl font-bold tracking-tight font-headline">Santri Data</h2>
+        <h2 className="text-3xl font-bold tracking-tight font-headline">Data Santri</h2>
         <Button onClick={handleImportClick}>
-          <Upload className="mr-2 h-4 w-4" /> Import CSV
+          <Upload className="mr-2 h-4 w-4" /> Impor CSV
         </Button>
       </div>
       <SantriTable />

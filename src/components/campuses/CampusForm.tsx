@@ -7,20 +7,20 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Campus } from '@/lib/types';
+import { Kulliyah } from '@/lib/types';
 
 const formSchema = z.object({
-  name: z.string().min(3, 'Name must be at least 3 characters.'),
-  gender: z.enum(['putra', 'putri'], { required_error: 'Please select a gender category.' }),
-  capacity: z.coerce.number().int().min(0, 'Capacity cannot be negative.'),
-  quota: z.coerce.number().int().min(0, 'Quota cannot be negative.'),
-  status: z.enum(['active', 'inactive'], { required_error: 'Please select a status.' }),
+  name: z.string().min(3, 'Nama harus memiliki minimal 3 karakter.'),
+  gender: z.enum(['putra', 'putri'], { required_error: 'Silakan pilih kategori gender.' }),
+  capacity: z.coerce.number().int().min(0, 'Kapasitas tidak boleh negatif.'),
+  quota: z.coerce.number().int().min(0, 'Kuota tidak boleh negatif.'),
+  status: z.enum(['active', 'inactive'], { required_error: 'Silakan pilih status.' }),
 });
 
 type CampusFormValues = z.infer<typeof formSchema>;
 
 interface CampusFormProps {
-  campus?: Campus | null;
+  campus?: Kulliyah | null;
   onSubmit: (values: CampusFormValues) => void;
   onClose: () => void;
 }
@@ -49,9 +49,9 @@ export function CampusForm({ campus, onSubmit, onClose }: CampusFormProps) {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Campus Name</FormLabel>
+              <FormLabel>Nama Kulliyah</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Kampus Pusat Putra" {...field} />
+                <Input placeholder="e.g., Kulliyah Pusat Putra" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -67,12 +67,12 @@ export function CampusForm({ campus, onSubmit, onClose }: CampusFormProps) {
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select gender" />
+                      <SelectValue placeholder="Pilih gender" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="putra">Putra (Male)</SelectItem>
-                    <SelectItem value="putri">Putri (Female)</SelectItem>
+                    <SelectItem value="putra">Putra</SelectItem>
+                    <SelectItem value="putri">Putri</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormMessage />
@@ -88,12 +88,12 @@ export function CampusForm({ campus, onSubmit, onClose }: CampusFormProps) {
                 <Select onValueChange={field.onChange} defaultValue={field.value}>
                   <FormControl>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select status" />
+                      <SelectValue placeholder="Pilih status" />
                     </SelectTrigger>
                   </FormControl>
                   <SelectContent>
-                    <SelectItem value="active">Active</SelectItem>
-                    <SelectItem value="inactive">Inactive</SelectItem>
+                    <SelectItem value="active">Aktif</SelectItem>
+                    <SelectItem value="inactive">Nonaktif</SelectItem>
                   </SelectContent>
                 </Select>
                 <FormMessage />
@@ -107,7 +107,7 @@ export function CampusForm({ campus, onSubmit, onClose }: CampusFormProps) {
             name="capacity"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Total Capacity</FormLabel>
+                <FormLabel>Kapasitas Total</FormLabel>
                 <FormControl>
                   <Input type="number" {...field} />
                 </FormControl>
@@ -120,7 +120,7 @@ export function CampusForm({ campus, onSubmit, onClose }: CampusFormProps) {
             name="quota"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Placement Quota</FormLabel>
+                <FormLabel>Kuota Penempatan</FormLabel>
                 <FormControl>
                   <Input type="number" {...field} />
                 </FormControl>
@@ -130,8 +130,8 @@ export function CampusForm({ campus, onSubmit, onClose }: CampusFormProps) {
           />
         </div>
         <div className="flex justify-end gap-2 pt-4">
-            <Button type="button" variant="outline" onClick={onClose}>Cancel</Button>
-            <Button type="submit">{campus ? 'Save Changes' : 'Create Campus'}</Button>
+            <Button type="button" variant="outline" onClick={onClose}>Batal</Button>
+            <Button type="submit">{campus ? 'Simpan Perubahan' : 'Buat Kulliyah'}</Button>
         </div>
       </form>
     </Form>
