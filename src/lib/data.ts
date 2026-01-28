@@ -32,7 +32,7 @@ export const initialSantri: Santri[] = [
     registrationNumber: `2024${String(16 + i).padStart(3, '0')}`,
     gender: 'putra' as const,
     asalDaerah: `${kotaAsal[i % kotaAsal.length]}, Indonesia`,
-    score: Math.floor(Math.random() * (100 - 60 + 1)) + 60,
+    score: 60 + ((i * 7) % 41),
     campusId: null,
   })),
   ...Array.from({ length: 180 }, (_, i) => ({
@@ -41,7 +41,7 @@ export const initialSantri: Santri[] = [
     registrationNumber: `2024${String(166 + i).padStart(3, '0')}`,
     gender: 'putri' as const,
     asalDaerah: `${kotaAsal[i % kotaAsal.length]}, Indonesia`,
-    score: Math.floor(Math.random() * (100 - 60 + 1)) + 60,
+    score: 60 + ((i * 5) % 41),
     campusId: null,
   })),
 ];
