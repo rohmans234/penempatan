@@ -68,13 +68,13 @@ export function ActivityLogTable({ logs, loading }: ActivityLogTableProps) {
             logs.map((log) => (
               <TableRow key={log.id}>
                 <TableCell>
-                  {log.timestamp ? format(log.timestamp.toDate(), 'dd MMM yyyy, HH:mm:ss', { locale: id }) : '-'}
+                  {log.timestamp ? format(new Date(log.timestamp), 'dd MMM yyyy, HH:mm:ss', { locale: id }) : '-'}
                 </TableCell>
-                <TableCell className="font-medium">{log.adminEmail}</TableCell>
+                <TableCell className="font-medium">{log.admin_email}</TableCell>
                 <TableCell>{getActionBadge(log.action)}</TableCell>
                 <TableCell className="capitalize">{log.entity}</TableCell>
                 <TableCell>
-                    {log.details?.name ? `${log.details.name} (ID: ${log.entityId})` : log.entityId || '-'}
+                    {log.details?.name ? `${log.details.name} (ID: ${log.entity_id})` : log.entity_id || '-'}
                     {log.details?.type === 'bulk' && `Impor massal (${log.details.count} data)`}
                 </TableCell>
               </TableRow>

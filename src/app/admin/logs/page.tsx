@@ -1,21 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { ActivityLog, UserProfile } from '@/lib/types';
+import { useEffect } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { ActivityLogTable } from '@/components/logs/ActivityLogTable';
-import { collection, query, onSnapshot, orderBy } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { Loader2, ServerOff } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useAppContext } from '@/context/AppContext';
 
 export default function LogsPage() {
-  const [logs, setLogs] = useState<ActivityLog[]>([]);
-  const [loading, setLoading] = useState(true);
-
   const { userProfile, isLocalMode } = useAuth();
-  const firestore = useFirestore();
+  const { logs, loading } = useAppContext();
   const router = useRouter();
 
   // Authorization check
@@ -25,30 +20,6 @@ export default function LogsPage() {
     }
   }, [userProfile, router]);
 
-  useEffect(() => {
-    if (!firestore || isLocalMode) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    
-    const logsRef = collection(firestore, 'activityLogs');
-    const q = query(logsRef, orderBy('timestamp', 'desc'));
-
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const logsData: ActivityLog[] = [];
-      querySnapshot.forEach((doc) => {
-        logsData.push({ id: doc.id, ...doc.data() } as ActivityLog);
-      });
-      setLogs(logsData);
-      setLoading(false);
-    }, (error) => {
-      console.error("Error fetching logs: ", error);
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, [firestore, isLocalMode]);
 
   if (userProfile?.role !== 'superadmin') {
     return (
@@ -74,8 +45,8 @@ export default function LogsPage() {
             <CardContent className="text-center">
                 <h3 className="text-xl font-semibold">Mode Lokal Aktif</h3>
                 <p className="text-muted-foreground mt-2 max-w-md mx-auto">
-                    Log aktivitas tidak tersedia karena aplikasi berjalan tanpa koneksi Firebase. 
-                    Silakan konfigurasikan file <code className="bg-muted px-1 py-0.5 rounded text-sm">src/firebase/config.ts</code> untuk mengaktifkan fitur ini.
+                    Log aktivitas tidak tersedia karena aplikasi belum terhubung ke Supabase. 
+                    Silakan konfigurasikan file <code className="bg-muted px-1 py-0.5 rounded text-sm">.env.local</code> untuk mengaktifkan fitur ini.
                 </p>
             </CardContent>
         </Card>

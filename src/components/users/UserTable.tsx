@@ -58,7 +58,7 @@ export function UserTable({ users, loading }: UserTableProps) {
                   </Badge>
                 </TableCell>
                 <TableCell>
-                  {user.createdAt ? format(user.createdAt.toDate(), 'dd MMMM yyyy, HH:mm') : '-'}
+                  {user.created_at ? format(new Date(user.created_at), 'dd MMMM yyyy, HH:mm') : '-'}
                 </TableCell>
               </TableRow>
             ))

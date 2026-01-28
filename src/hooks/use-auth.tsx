@@ -1,12 +1,10 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { User, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword as createUser } from 'firebase/auth';
-import { doc, getDoc, collection, query, where, getDocs, serverTimestamp, setDoc, Timestamp } from 'firebase/firestore';
-import { useAuth as useFirebaseAuth, useFirestore } from '@/firebase';
+import { Session, User } from '@supabase/supabase-js';
+import { supabase } from '@/lib/supabase';
 import { UserProfile } from '@/lib/types';
 import { useToast } from './use-toast';
-import { firebaseConfig } from '@/firebase/config';
 import { useRouter } from 'next/navigation';
 
 interface AuthContextType {
@@ -16,7 +14,7 @@ interface AuthContextType {
   login: (email: string, pass: string) => Promise<any>;
   logout: () => Promise<any>;
   createUserWithRole: (email: string, pass: string, role: 'admin' | 'superadmin') => Promise<any>;
-  isLocalMode: boolean;
+  isLocalMode: boolean; // Kept for compatibility, but will be false
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -26,88 +24,81 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
   
-  const auth = useFirebaseAuth();
-  const firestore = useFirestore();
   const { toast } = useToast();
   const router = useRouter();
-
-  const isLocalMode = firebaseConfig.apiKey.startsWith('AIzaSyB-a_');
+  
+  // This will always be false in Supabase mode
+  const isLocalMode = !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   useEffect(() => {
-    setLoading(true);
-    if (isLocalMode) {
-      // Mock user for local development without Firebase
-      setUser({ uid: 'local_superadmin' } as User);
-      setUserProfile({
-        id: 'local_superadmin',
-        uid: 'local_superadmin',
-        email: 'superadmin@local.dev',
-        role: 'superadmin',
-        createdAt: Timestamp.now(),
-      });
-      setLoading(false);
-      console.log("Running in local auth mode.");
-      return;
-    }
-    
-    if (!auth || !firestore) return;
-
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (user) {
-        setUser(user);
-        const userDocRef = doc(firestore, 'users', user.uid);
-        const userDoc = await getDoc(userDocRef);
-        if (userDoc.exists()) {
-          setUserProfile({ id: userDoc.id, ...userDoc.data() } as UserProfile);
-        } else {
-            setUserProfile(null);
-        }
-      } else {
-        setUser(null);
-        setUserProfile(null);
+    const getInitialSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        const { data: profile } = await supabase
+          .from('users')
+          .select('*')
+          .eq('id', session.user.id)
+          .single();
+        setUserProfile(profile);
       }
       setLoading(false);
+    };
+
+    getInitialSession();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
+      setUser(session?.user ?? null);
+      if (session?.user) {
+        if (event === 'SIGNED_IN') {
+           const { data: profile } = await supabase
+            .from('users')
+            .select('*')
+            .eq('id', session.user.id)
+            .single();
+          setUserProfile(profile);
+        }
+      } else {
+        setUserProfile(null);
+      }
+       setLoading(false);
     });
 
-    return () => unsubscribe();
-  }, [auth, firestore, isLocalMode]);
+    return () => {
+      authListener?.subscription.unsubscribe();
+    };
+  }, []);
 
-  const login = (email: string, pass: string) => {
-    if (isLocalMode || !auth) {
-      toast({ title: "Mode Lokal", description: "Login tidak diperlukan dalam mode lokal." });
-      router.push('/admin/dashboard');
-      return Promise.resolve();
-    }
-    return signInWithEmailAndPassword(auth, email, pass);
+  const login = async (email: string, pass: string) => {
+    const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
+    if (error) throw error;
   };
 
-  const logout = () => {
-    if (isLocalMode || !auth) {
-      toast({ title: "Mode Lokal", description: "Logout tidak tersedia dalam mode lokal." });
-      return Promise.resolve();
-    }
-    return signOut(auth);
+  const logout = async () => {
+    await supabase.auth.signOut();
+    router.push('/login');
   };
 
   const createUserWithRole = async (email: string, pass: string, role: 'admin' | 'superadmin') => {
-      if (isLocalMode || !auth || !firestore) {
-        toast({ variant: "default", title: "Mode Lokal", description: "Manajemen user tidak tersedia di mode lokal." });
-        return Promise.resolve();
-      }
-
       try {
-          const userCredential = await createUser(auth, email, pass);
-          const newUser = userCredential.user;
-
-          const userDocRef = doc(firestore, 'users', newUser.uid);
-          await setDoc(userDocRef, {
-              uid: newUser.uid,
-              email: newUser.email,
-              role: role,
-              createdAt: serverTimestamp()
+          const { data, error: signUpError } = await supabase.auth.signUp({
+              email: email,
+              password: pass,
           });
 
-          return userCredential;
+          if (signUpError) throw signUpError;
+          if (!data.user) throw new Error("User not created in auth.");
+
+          const { error: insertError } = await supabase.from('users').insert({
+              id: data.user.id,
+              email: email,
+              role: role,
+          });
+
+          if (insertError) throw insertError;
+          
+          toast({ title: "Pengguna Dibuat", description: "Akun admin baru berhasil dibuat." });
+
       } catch (error: any) {
           console.error("Error creating user: ", error);
           toast({

@@ -4,22 +4,18 @@ import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { PlusCircle, Loader2, ServerOff } from 'lucide-react';
-import { UserProfile } from '@/lib/types';
 import { useAuth } from '@/hooks/use-auth';
 import { UserForm, UserFormValues } from '@/components/users/UserForm';
 import { UserTable } from '@/components/users/UserTable';
-import { collection, query, onSnapshot, where } from 'firebase/firestore';
-import { useFirestore } from '@/firebase';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { useAppContext } from '@/context/AppContext';
 
 export default function UsersPage() {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [users, setUsers] = useState<UserProfile[]>([]);
-  const [loading, setLoading] = useState(true);
-
+  
   const { createUserWithRole, userProfile, isLocalMode } = useAuth();
-  const firestore = useFirestore();
+  const { users, loading } = useAppContext();
   const router = useRouter();
   
   // Authorization check
@@ -28,32 +24,6 @@ export default function UsersPage() {
       router.replace('/admin/dashboard');
     }
   }, [userProfile, router]);
-
-
-  useEffect(() => {
-    if (!firestore || isLocalMode) {
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    
-    const usersRef = collection(firestore, 'users');
-    const q = query(usersRef);
-
-    const unsubscribe = onSnapshot(q, (querySnapshot) => {
-      const usersData: UserProfile[] = [];
-      querySnapshot.forEach((doc) => {
-        usersData.push({ id: doc.id, ...doc.data() } as UserProfile);
-      });
-      setUsers(usersData);
-      setLoading(false);
-    }, (error) => {
-      console.error("Error fetching users: ", error);
-      setLoading(false);
-    });
-
-    return () => unsubscribe();
-  }, [firestore, isLocalMode]);
 
 
   const handleCloseDialog = () => {
@@ -89,8 +59,8 @@ export default function UsersPage() {
             <CardContent className="text-center">
                 <h3 className="text-xl font-semibold">Mode Lokal Aktif</h3>
                 <p className="text-muted-foreground mt-2 max-w-md mx-auto">
-                    Manajemen pengguna tidak tersedia karena aplikasi berjalan tanpa koneksi Firebase. 
-                    Silakan konfigurasikan file <code className="bg-muted px-1 py-0.5 rounded text-sm">src/firebase/config.ts</code> untuk mengaktifkan fitur ini.
+                    Manajemen pengguna tidak tersedia karena aplikasi belum terhubung ke Supabase.
+                    Silakan konfigurasikan file <code className="bg-muted px-1 py-0.5 rounded text-sm">.env.local</code> untuk mengaktifkan fitur ini.
                 </p>
             </CardContent>
         </Card>

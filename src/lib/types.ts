@@ -1,5 +1,3 @@
-import { Timestamp } from "firebase/firestore";
-
 export interface Kampus {
   id: string;
   name: string;
@@ -26,18 +24,19 @@ export interface Santri {
 
 export interface UserProfile {
   id: string;
-  uid: string;
+  // uid is deprecated, use id instead which is the auth.user.id
+  uid?: string;
   email: string;
   role: 'admin' | 'superadmin';
-  createdAt: Timestamp;
+  created_at: string;
 }
 
 export interface ActivityLog {
   id: string;
-  adminEmail: string;
+  admin_email: string;
   action: 'create' | 'update' | 'delete' | 'placement' | 'reset';
   entity: 'kampus' | 'santri' | 'placement';
-  entityId?: string;
-  timestamp: Timestamp;
+  entity_id?: string;
+  timestamp: string;
   details?: Record<string, any>;
 }
