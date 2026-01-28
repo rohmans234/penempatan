@@ -2,10 +2,12 @@
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, signInWithEmailAndPassword, signOut, onAuthStateChanged, createUserWithEmailAndPassword as createUser } from 'firebase/auth';
-import { doc, getDoc, collection, query, where, getDocs, serverTimestamp, setDoc } from 'firebase/firestore';
+import { doc, getDoc, collection, query, where, getDocs, serverTimestamp, setDoc, Timestamp } from 'firebase/firestore';
 import { useAuth as useFirebaseAuth, useFirestore } from '@/firebase';
 import { UserProfile } from '@/lib/types';
 import { useToast } from './use-toast';
+import { firebaseConfig } from '@/firebase/config';
+import { useRouter } from 'next/navigation';
 
 interface AuthContextType {
   user: User | null;
@@ -14,6 +16,7 @@ interface AuthContextType {
   login: (email: string, pass: string) => Promise<any>;
   logout: () => Promise<any>;
   createUserWithRole: (email: string, pass: string, role: 'admin' | 'superadmin') => Promise<any>;
+  isLocalMode: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -26,8 +29,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const auth = useFirebaseAuth();
   const firestore = useFirestore();
   const { toast } = useToast();
+  const router = useRouter();
+
+  const isLocalMode = firebaseConfig.apiKey.startsWith('AIzaSyB-a_');
 
   useEffect(() => {
+    setLoading(true);
+    if (isLocalMode) {
+      // Mock user for local development without Firebase
+      setUser({ uid: 'local_superadmin' } as User);
+      setUserProfile({
+        id: 'local_superadmin',
+        uid: 'local_superadmin',
+        email: 'superadmin@local.dev',
+        role: 'superadmin',
+        createdAt: Timestamp.now(),
+      });
+      setLoading(false);
+      console.log("Running in local auth mode.");
+      return;
+    }
+    
     if (!auth || !firestore) return;
 
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
@@ -38,8 +60,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         if (userDoc.exists()) {
           setUserProfile({ id: userDoc.id, ...userDoc.data() } as UserProfile);
         } else {
-            // This case might happen if user is created in Auth but not in Firestore
-            // For now, we'll just not set a profile
             setUserProfile(null);
         }
       } else {
@@ -50,32 +70,35 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     });
 
     return () => unsubscribe();
-  }, [auth, firestore]);
+  }, [auth, firestore, isLocalMode]);
 
   const login = (email: string, pass: string) => {
-    if (!auth) return Promise.reject("Auth not initialized");
+    if (isLocalMode || !auth) {
+      toast({ title: "Mode Lokal", description: "Login tidak diperlukan dalam mode lokal." });
+      router.push('/admin/dashboard');
+      return Promise.resolve();
+    }
     return signInWithEmailAndPassword(auth, email, pass);
   };
 
   const logout = () => {
-    if (!auth) return Promise.reject("Auth not initialized");
+    if (isLocalMode || !auth) {
+      toast({ title: "Mode Lokal", description: "Logout tidak tersedia dalam mode lokal." });
+      return Promise.resolve();
+    }
     return signOut(auth);
   };
 
   const createUserWithRole = async (email: string, pass: string, role: 'admin' | 'superadmin') => {
-      if (!auth || !firestore) return Promise.reject("Firebase not initialized");
+      if (isLocalMode || !auth || !firestore) {
+        toast({ variant: "default", title: "Mode Lokal", description: "Manajemen user tidak tersedia di mode lokal." });
+        return Promise.resolve();
+      }
 
-      // This part is tricky on the client side because you can't create a user
-      // and immediately have them available for role assignment without elevated privileges
-      // The current flow relies on a superadmin being logged in.
-      // Firebase functions would be a more secure way to handle user creation.
       try {
-          // This creates the user in Firebase Auth. We can't use the current admin's session for this.
-          // This is a simplified, less secure approach for this tool.
           const userCredential = await createUser(auth, email, pass);
           const newUser = userCredential.user;
 
-          // Now create the user profile in Firestore
           const userDocRef = doc(firestore, 'users', newUser.uid);
           await setDoc(userDocRef, {
               uid: newUser.uid,
@@ -96,7 +119,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       }
   }
 
-  const value = { user, userProfile, loading, login, logout, createUserWithRole };
+  const value = { user, userProfile, loading, login, logout, createUserWithRole, isLocalMode };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
