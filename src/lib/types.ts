@@ -15,5 +15,9 @@ export interface Santri {
   gender: 'putra' | 'putri';
   asalDaerah: string;
   score: number;
+  nilai_bind: number;
+  nilai_imla: number;
+  nilai_alqu: number;
+  nilai_berh: number;
   campusId: string | null;
 }

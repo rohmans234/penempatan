@@ -13,10 +13,13 @@ const formSchema = z.object({
   name: z.string().min(3, 'Nama harus memiliki minimal 3 karakter.'),
   gender: z.enum(['putra', 'putri'], { required_error: 'Silakan pilih gender.' }),
   asalDaerah: z.string().min(3, 'Asal daerah harus memiliki minimal 3 karakter.'),
-  score: z.coerce.number().int().min(0, 'Skor tidak boleh negatif.').max(100, 'Skor tidak boleh lebih dari 100.'),
+  nilai_bind: z.coerce.number().int().min(0, 'Nilai tidak boleh negatif.').max(100, 'Nilai tidak boleh lebih dari 100.'),
+  nilai_imla: z.coerce.number().int().min(0, 'Nilai tidak boleh negatif.').max(100, 'Nilai tidak boleh lebih dari 100.'),
+  nilai_alqu: z.coerce.number().int().min(0, 'Nilai tidak boleh negatif.').max(100, 'Nilai tidak boleh lebih dari 100.'),
+  nilai_berh: z.coerce.number().int().min(0, 'Nilai tidak boleh negatif.').max(100, 'Nilai tidak boleh lebih dari 100.'),
 });
 
-type SantriFormValues = z.infer<typeof formSchema>;
+export type SantriFormValues = z.infer<typeof formSchema>;
 
 interface SantriFormProps {
   santri?: Santri | null;
@@ -31,7 +34,10 @@ export function SantriForm({ santri, onSubmit, onClose }: SantriFormProps) {
       name: santri?.name ?? '',
       gender: santri?.gender,
       asalDaerah: santri?.asalDaerah ?? '',
-      score: santri?.score ?? 0,
+      nilai_bind: santri?.nilai_bind ?? 0,
+      nilai_imla: santri?.nilai_imla ?? 0,
+      nilai_alqu: santri?.nilai_alqu ?? 0,
+      nilai_berh: santri?.nilai_berh ?? 0,
     },
   });
 
@@ -91,19 +97,62 @@ export function SantriForm({ santri, onSubmit, onClose }: SantriFormProps) {
             </FormItem>
           )}
         />
-        <FormField
-            control={form.control}
-            name="score"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Skor</FormLabel>
-                <FormControl>
-                  <Input type="number" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+        <div className="grid grid-cols-2 gap-4">
+          <FormField
+              control={form.control}
+              name="nilai_bind"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nilai Bhs. Indo</FormLabel>
+                  <FormControl>
+                    <Input type="number" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="nilai_imla"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nilai Imla</FormLabel>
+                  <FormControl>
+                    <Input type="number" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+        </div>
+        <div className="grid grid-cols-2 gap-4">
+          <FormField
+              control={form.control}
+              name="nilai_alqu"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nilai Al-Quran</FormLabel>
+                  <FormControl>
+                    <Input type="number" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="nilai_berh"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nilai Berhitung</FormLabel>
+                  <FormControl>
+                    <Input type="number" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+        </div>
         <div className="flex justify-end gap-2 pt-4">
             <Button type="button" variant="outline" onClick={onClose}>Batal</Button>
             <Button type="submit">{santri ? 'Simpan Perubahan' : 'Tambah Santri'}</Button>

@@ -9,7 +9,7 @@ import { useAppContext } from '@/context/AppContext';
 import * as Papa from 'papaparse';
 import { Santri } from '@/lib/types';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { SantriForm } from '@/components/santri/SantriForm';
+import { SantriForm, SantriFormValues } from '@/components/santri/SantriForm';
 
 export default function SantriPage() {
     const { toast } = useToast();
@@ -29,11 +29,13 @@ export default function SantriPage() {
         setIsDialogOpen(false);
     };
 
-    const handleSubmit = (values: Omit<Santri, 'id' | 'campusId' | 'registrationNumber'>) => {
+    const handleSubmit = (values: SantriFormValues) => {
+        const score = Math.round((values.nilai_bind + values.nilai_imla + values.nilai_alqu + values.nilai_berh) / 4);
+
         if (editingSantri) {
-            updateSantri({ ...editingSantri, ...values });
+            updateSantri({ ...editingSantri, ...values, score });
         } else {
-            addSantri(values);
+            addSantri({ ...values, score });
         }
         handleCloseDialog();
     };
@@ -58,11 +60,20 @@ export default function SantriPage() {
                     }, 0);
 
                     const newSantriList: Santri[] = results.data.map((row: any, index) => {
-                        if (!row.name || !row.gender || !row.asalDaerah || !row.score) {
-                            throw new Error(`Baris ${index + 2} tidak valid. Pastikan ada kolom name, gender, asalDaerah, dan score.`);
+                        const requiredColumns = ['name', 'gender', 'asalDaerah', 'nilai_bind', 'nilai_imla', 'nilai_alqu', 'nilai_berh'];
+                        for (const col of requiredColumns) {
+                            if (!row[col]) {
+                                throw new Error(`Baris ${index + 2} tidak valid. Pastikan ada kolom ${requiredColumns.join(', ')}.`);
+                            }
                         }
                         
                         const newRegNumber = latestRegNumber + index + 1;
+
+                        const nilai_bind = parseInt(row.nilai_bind, 10);
+                        const nilai_imla = parseInt(row.nilai_imla, 10);
+                        const nilai_alqu = parseInt(row.nilai_alqu, 10);
+                        const nilai_berh = parseInt(row.nilai_berh, 10);
+                        const score = Math.round((nilai_bind + nilai_imla + nilai_alqu + nilai_berh) / 4);
 
                         return {
                             id: `s_import_${new Date().getTime()}_${index}`,
@@ -70,7 +81,11 @@ export default function SantriPage() {
                             name: row.name,
                             gender: row.gender.toLowerCase() === 'putra' ? 'putra' : 'putri',
                             asalDaerah: row.asalDaerah,
-                            score: parseInt(row.score, 10),
+                            score,
+                            nilai_bind,
+                            nilai_imla,
+                            nilai_alqu,
+                            nilai_berh,
                             campusId: null,
                         };
                     });
