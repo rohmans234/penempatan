@@ -27,6 +27,7 @@ export function SantriTable() {
           <TableRow>
             <TableHead>Nama</TableHead>
             <TableHead>No. Pendaftaran</TableHead>
+            <TableHead>Asal Daerah</TableHead>
             <TableHead>Gender</TableHead>
             <TableHead>Skor</TableHead>
             <TableHead>Penempatan</TableHead>
@@ -35,7 +36,7 @@ export function SantriTable() {
         <TableBody>
           {santri.length === 0 ? (
             <TableRow>
-              <TableCell colSpan={5} className="h-24 text-center">
+              <TableCell colSpan={6} className="h-24 text-center">
                 Data santri tidak tersedia.
               </TableCell>
             </TableRow>
@@ -44,6 +45,7 @@ export function SantriTable() {
               <TableRow key={s.id}>
                 <TableCell className="font-medium">{s.name}</TableCell>
                 <TableCell>{s.registrationNumber}</TableCell>
+                <TableCell>{s.asalDaerah}</TableCell>
                 <TableCell>
                   <Badge variant={s.gender === 'putra' ? 'default' : 'secondary'}>
                     {s.gender}

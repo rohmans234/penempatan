@@ -104,7 +104,7 @@ export function ResultChecker() {
                   </div>
                   <div>
                     <p className="text-sm text-muted-foreground">Asal Daerah</p>
-                    <p className="text-lg">Surabaya, Jawa Timur</p>
+                    <p className="text-lg">{result.santri.asalDaerah}</p>
                   </div>
                 </div>
 
@@ -115,7 +115,7 @@ export function ResultChecker() {
                         <div className="bg-primary text-primary-foreground rounded-2xl p-6 my-4 w-full">
                             <MapPin className="h-8 w-8 mx-auto mb-2" />
                             <p className="text-xl font-bold">{result.kampus.name}</p>
-                            <p className="text-sm opacity-90">Ponorogo, Jawa Timur</p>
+                            <p className="text-sm opacity-90">{result.kampus.lokasi}</p>
                         </div>
                         <Button variant="outline" className="w-full bg-card">
                             <Download className="mr-2 h-4 w-4" />

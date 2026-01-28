@@ -1,6 +1,7 @@
 export interface Kampus {
   id: string;
   name: string;
+  lokasi: string;
   gender: 'putra' | 'putri';
   capacity: number;
   quota: number;
@@ -12,6 +13,7 @@ export interface Santri {
   name: string;
   registrationNumber: string;
   gender: 'putra' | 'putri';
+  asalDaerah: string;
   score: number;
   campusId: string | null;
 }

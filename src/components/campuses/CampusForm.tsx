@@ -11,6 +11,7 @@ import { Kampus } from '@/lib/types';
 
 const formSchema = z.object({
   name: z.string().min(3, 'Nama harus memiliki minimal 3 karakter.'),
+  lokasi: z.string().min(3, 'Lokasi harus memiliki minimal 3 karakter.'),
   gender: z.enum(['putra', 'putri'], { required_error: 'Silakan pilih kategori gender.' }),
   capacity: z.coerce.number().int().min(0, 'Kapasitas tidak boleh negatif.'),
   quota: z.coerce.number().int().min(0, 'Kuota tidak boleh negatif.'),
@@ -30,6 +31,7 @@ export function CampusForm({ campus, onSubmit, onClose }: CampusFormProps) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       name: campus?.name ?? '',
+      lokasi: campus?.lokasi ?? '',
       gender: campus?.gender ?? undefined,
       capacity: campus?.capacity ?? 0,
       quota: campus?.quota ?? 0,
@@ -52,6 +54,19 @@ export function CampusForm({ campus, onSubmit, onClose }: CampusFormProps) {
               <FormLabel>Nama Kampus</FormLabel>
               <FormControl>
                 <Input placeholder="e.g., Kampus Pusat Putra" {...field} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+        <FormField
+          control={form.control}
+          name="lokasi"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Lokasi</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g., Ponorogo, Jawa Timur" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

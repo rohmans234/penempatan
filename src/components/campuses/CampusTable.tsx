@@ -53,6 +53,7 @@ export function CampusTable({ onEdit }: CampusTableProps) {
           <TableHeader>
             <TableRow>
               <TableHead>Nama</TableHead>
+              <TableHead>Lokasi</TableHead>
               <TableHead>Gender</TableHead>
               <TableHead>Kapasitas</TableHead>
               <TableHead>Kuota</TableHead>
@@ -64,6 +65,7 @@ export function CampusTable({ onEdit }: CampusTableProps) {
             {kampusList.map((campus) => (
               <TableRow key={campus.id}>
                 <TableCell className="font-medium">{campus.name}</TableCell>
+                <TableCell>{campus.lokasi}</TableCell>
                 <TableCell>
                   <Badge variant={campus.gender === 'putra' ? 'default' : 'secondary'}>
                     {campus.gender}
