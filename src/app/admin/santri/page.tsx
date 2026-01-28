@@ -6,7 +6,7 @@ import { SantriTable } from '@/components/santri/SantriTable';
 import { Upload } from 'lucide-react';
 import { useToast } from "@/hooks/use-toast";
 import { useAppContext } from '@/context/AppContext';
-import Papa from 'papaparse';
+import * as Papa from 'papaparse';
 import { Santri } from '@/lib/types';
 
 export default function SantriPage() {
