@@ -1,11 +1,12 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
-import { Session, User } from '@supabase/supabase-js';
-import { supabase } from '@/lib/supabase';
+import { User } from '@supabase/supabase-js';
+import { supabase, isSupabaseConnected } from '@/lib/supabase';
 import { UserProfile } from '@/lib/types';
 import { useToast } from './use-toast';
 import { useRouter } from 'next/navigation';
+import { initialUsers } from '@/lib/data';
 
 interface AuthContextType {
   user: User | null;
@@ -23,26 +24,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isLocalMode, setIsLocalMode] = useState(!isSupabaseConnected);
   
   const { toast } = useToast();
   const router = useRouter();
-  
-  const isLocalMode = !supabase;
 
   useEffect(() => {
-    if (isLocalMode) {
-      setUser({ id: 'local-superadmin-id' } as User);
-      setUserProfile({
-        id: 'local-superadmin-id',
-        email: 'superadmin@example.com',
-        role: 'superadmin',
-        created_at: new Date().toISOString(),
+    if (!isSupabaseConnected) {
+      toast({
+        title: 'Mode Lokal Aktif',
+        description: 'Aplikasi berjalan tanpa koneksi database. Perubahan tidak akan disimpan.',
+        duration: 5000,
       });
+      const superadminProfile = initialUsers.find(u => u.role === 'superadmin');
+      if (superadminProfile) {
+        setUser({ id: superadminProfile.id, email: superadminProfile.email } as User);
+        setUserProfile(superadminProfile);
+      }
       setLoading(false);
       return;
     }
-    
+
     const getInitialSession = async () => {
+      if (!supabase) return;
       const { data: { session } } = await supabase.auth.getSession();
       setUser(session?.user ?? null);
       if (session?.user) {
@@ -58,11 +62,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
     getInitialSession();
 
-    const { data: authListener } = supabase.auth.onAuthStateChange(async (event, session) => {
+    const { data: authListener } = supabase!.auth.onAuthStateChange(async (event, session) => {
       setUser(session?.user ?? null);
       if (session?.user) {
-        if (event === 'SIGNED_IN') {
-           const { data: profile } = await supabase
+        if (event === 'SIGNED_IN' || event === 'USER_UPDATED' || event === "INITIAL_SESSION") {
+           const { data: profile } = await supabase!
             .from('users')
             .select('*')
             .eq('id', session.user.id)
@@ -78,31 +82,28 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => {
       authListener?.subscription.unsubscribe();
     };
-  }, [isLocalMode]);
+  }, [toast]);
 
   const login = async (email: string, pass: string) => {
-    if (isLocalMode) {
-      toast({ title: 'Login Lokal', description: 'Anda sudah login sebagai superadmin.' });
-      return;
-    }
+    if (!supabase) throw new Error("Supabase not connected");
     const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
     if (error) throw error;
   };
 
   const logout = async () => {
-    if (isLocalMode) {
-      setUser(null);
-      setUserProfile(null);
-      router.push('/login');
-      return;
+    if (supabase) {
+      await supabase.auth.signOut();
     }
-    await supabase.auth.signOut();
     router.push('/login');
   };
 
   const createUserWithRole = async (email: string, pass: string, role: 'admin' | 'superadmin') => {
-      if (isLocalMode) {
-        toast({ variant: 'destructive', title: 'Mode Lokal', description: 'Tidak dapat membuat pengguna dalam mode lokal.' });
+      if (!supabase) {
+        toast({
+          variant: "destructive",
+          title: "Fitur Tidak Tersedia",
+          description: "Manajemen pengguna memerlukan koneksi ke Supabase."
+        });
         return;
       }
       try {
@@ -118,6 +119,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
               id: data.user.id,
               email: email,
               role: role,
+              created_at: new Date().toISOString(),
           });
 
           if (insertError) throw insertError;
