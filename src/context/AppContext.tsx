@@ -6,7 +6,7 @@ import { runPlacementAlgorithm } from '@/lib/placement';
 import { useToast } from "@/hooks/use-toast";
 import { useFirestore, useAuth, useCollection } from '@/firebase';
 import { signInAnonymously } from 'firebase/auth';
-import { collection, doc, addDoc, setDoc, deleteDoc, writeBatch, getDocs } from 'firebase/firestore';
+import { collection, doc, addDoc, setDoc, deleteDoc, writeBatch, getDocs, getCountFromServer } from 'firebase/firestore';
 import { initialKampus, initialSantri } from '@/lib/data';
 
 interface AppContextType {
@@ -36,11 +36,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     if (auth && !auth.currentUser) {
       signInAnonymously(auth).catch(error => {
         console.error("Anonymous sign-in failed:", error);
-        toast({
-          variant: "destructive",
-          title: "Koneksi Gagal",
-          description: "Tidak dapat terhubung ke server. Silakan muat ulang halaman.",
-        });
+        if (error.code !== 'auth/api-key-not-valid') {
+            toast({
+              variant: "destructive",
+              title: "Koneksi Gagal",
+              description: "Tidak dapat terhubung ke server. Silakan muat ulang halaman.",
+            });
+        }
       });
     }
   }, [auth, toast]);
@@ -52,33 +54,34 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const { data: santri, loading: santriLoading } = useCollection<Santri>(santriQuery);
   
   useEffect(() => {
-    if (!firestore || !auth?.currentUser || santriLoading || kampusLoading) return;
+    if (!firestore || !auth?.currentUser || !santriQuery || !kampusQuery) return;
 
     const seedDatabase = async () => {
-      if (santri?.length === 0) {
-        console.log("Seeding santri data...");
-        const colRef = collection(firestore, 'santri');
-        const batch = writeBatch(firestore);
-        initialSantri.forEach(s => {
-            const { id, ...data } = s;
-            batch.set(doc(colRef), data);
-        });
-        await batch.commit();
-      }
-      if (kampusList?.length === 0) {
-        console.log("Seeding kampus data...");
-        const colRef = collection(firestore, 'kampus');
-        const batch = writeBatch(firestore);
-        initialKampus.forEach(k => {
-            const { id, ...data } = k;
-            batch.set(doc(colRef), data);
-        });
-        await batch.commit();
-      }
+        const santriSnapshot = await getCountFromServer(santriQuery);
+        if (santriSnapshot.data().count === 0) {
+            console.log("Seeding santri data...");
+            const batch = writeBatch(firestore);
+            initialSantri.forEach(s => {
+                const { id, ...data } = s;
+                batch.set(doc(santriQuery), data);
+            });
+            await batch.commit();
+        }
+
+        const kampusSnapshot = await getCountFromServer(kampusQuery);
+        if (kampusSnapshot.data().count === 0) {
+            console.log("Seeding kampus data...");
+            const batch = writeBatch(firestore);
+            initialKampus.forEach(k => {
+                const { id, ...data } = k;
+                batch.set(doc(kampusQuery), data);
+            });
+            await batch.commit();
+        }
     };
     
     seedDatabase();
-  }, [firestore, auth, santri, kampusList, santriLoading, kampusLoading]);
+  }, [firestore, auth, santriQuery, kampusQuery]);
 
 
   const addKampus = async (kampusData: Omit<Kampus, 'id'>) => {
