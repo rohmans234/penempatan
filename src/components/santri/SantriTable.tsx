@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import {
   Table,
   TableBody,
@@ -10,15 +11,36 @@ import {
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { useAppContext } from '@/context/AppContext';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export function SantriTable() {
-  const { santri, kampusList } = useAppContext();
+  const { santri: contextSantri, kampusList } = useAppContext();
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
+
+  const santri = isClient ? contextSantri : [];
 
   const getCampusName = (campusId: string | null) => {
     if (!campusId) return <span className="text-muted-foreground">-</span>;
     const campus = kampusList.find(c => c.id === campusId);
     return campus ? campus.name : <span className="text-destructive">Tidak Diketahui</span>;
   };
+  
+  const renderSkeleton = () => (
+    Array(10).fill(0).map((_, i) => (
+      <TableRow key={`skeleton-${i}`}>
+        <TableCell><Skeleton className="h-4 w-[150px]" /></TableCell>
+        <TableCell><Skeleton className="h-4 w-[100px]" /></TableCell>
+        <TableCell><Skeleton className="h-4 w-[150px]" /></TableCell>
+        <TableCell><Skeleton className="h-4 w-[60px]" /></TableCell>
+        <TableCell><Skeleton className="h-4 w-[50px]" /></TableCell>
+        <TableCell><Skeleton className="h-4 w-[150px]" /></TableCell>
+      </TableRow>
+    ))
+  );
 
   return (
     <div className="rounded-lg border bg-card">
@@ -34,7 +56,9 @@ export function SantriTable() {
           </TableRow>
         </TableHeader>
         <TableBody>
-          {santri.length === 0 ? (
+          {!isClient ? (
+            renderSkeleton()
+          ) : santri.length === 0 ? (
             <TableRow>
               <TableCell colSpan={6} className="h-24 text-center">
                 Data santri tidak tersedia.
