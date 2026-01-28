@@ -1,4 +1,4 @@
-import type { Kampus, Santri } from './types';
+import type { Kampus, Santri, UserProfile } from './types';
 
 export const initialKampus: Kampus[] = [
   { id: 'c1', name: 'Kampus Pusat Putra', lokasi: 'Ponorogo, Jawa Timur', gender: 'putra', capacity: 200, quota: 50, status: 'active' },
@@ -53,4 +53,19 @@ export const initialSantri: Santri[] = [
     ...generateScores(60 + ((i * 5) % 41)),
     campusId: null,
   })),
+];
+
+export const initialUsers: UserProfile[] = [
+    {
+        id: 'local-superadmin-id',
+        email: 'superadmin@example.com',
+        role: 'superadmin',
+        created_at: new Date().toISOString()
+    },
+    {
+        id: 'local-admin-id',
+        email: 'admin@example.com',
+        role: 'admin',
+        created_at: new Date().toISOString()
+    }
 ];

@@ -14,7 +14,7 @@ interface AuthContextType {
   login: (email: string, pass: string) => Promise<any>;
   logout: () => Promise<any>;
   createUserWithRole: (email: string, pass: string, role: 'admin' | 'superadmin') => Promise<any>;
-  isLocalMode: boolean; // Kept for compatibility, but will be false
+  isLocalMode: boolean;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -27,10 +27,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const { toast } = useToast();
   const router = useRouter();
   
-  // This will always be false in Supabase mode
-  const isLocalMode = !process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const isLocalMode = !supabase;
 
   useEffect(() => {
+    if (isLocalMode) {
+      setUser({ id: 'local-superadmin-id' } as User);
+      setUserProfile({
+        id: 'local-superadmin-id',
+        email: 'superadmin@example.com',
+        role: 'superadmin',
+        created_at: new Date().toISOString(),
+      });
+      setLoading(false);
+      return;
+    }
+    
     const getInitialSession = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       setUser(session?.user ?? null);
@@ -67,19 +78,33 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => {
       authListener?.subscription.unsubscribe();
     };
-  }, []);
+  }, [isLocalMode]);
 
   const login = async (email: string, pass: string) => {
+    if (isLocalMode) {
+      toast({ title: 'Login Lokal', description: 'Anda sudah login sebagai superadmin.' });
+      return;
+    }
     const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
     if (error) throw error;
   };
 
   const logout = async () => {
+    if (isLocalMode) {
+      setUser(null);
+      setUserProfile(null);
+      router.push('/login');
+      return;
+    }
     await supabase.auth.signOut();
     router.push('/login');
   };
 
   const createUserWithRole = async (email: string, pass: string, role: 'admin' | 'superadmin') => {
+      if (isLocalMode) {
+        toast({ variant: 'destructive', title: 'Mode Lokal', description: 'Tidak dapat membuat pengguna dalam mode lokal.' });
+        return;
+      }
       try {
           const { data, error: signUpError } = await supabase.auth.signUp({
               email: email,

@@ -5,6 +5,7 @@ import { Kampus, Santri, UserProfile, ActivityLog } from '@/lib/types';
 import { runPlacementAlgorithm } from '@/lib/placement';
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from '@/lib/supabase';
+import { initialKampus, initialSantri, initialUsers } from '@/lib/data';
 
 interface AppContextType {
   kampusList: Kampus[];
@@ -33,9 +34,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const [users, setUsers] = useState<UserProfile[]>([]);
   const [logs, setLogs] = useState<ActivityLog[]>([]);
   const [loading, setLoading] = useState(true);
+  const isLocalMode = !supabase;
 
   const fetchData = useCallback(async () => {
     setLoading(true);
+    if (isLocalMode) {
+      setKampusList(initialKampus);
+      setSantri(initialSantri);
+      setUsers(initialUsers);
+      setLogs([]);
+      setLoading(false);
+      return;
+    }
     try {
       const [kampusRes, santriRes, usersRes, logsRes] = await Promise.all([
         supabase.from('kampus').select('*').order('name', { ascending: true }),
@@ -60,7 +70,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, [toast, isLocalMode]);
 
   useEffect(() => {
     fetchData();
@@ -68,6 +78,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
 
   const logActivity = async (action: ActivityLog['action'], entity: ActivityLog['entity'], user: UserProfile, details: Record<string, any> = {}) => {
+      if (isLocalMode) return;
       try {
         const { error } = await supabase.from('activity_logs').insert({
             action,
@@ -91,6 +102,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
   
   const addKampus = async (kampusData: Omit<Kampus, 'id'>, user: UserProfile) => {
+    if (isLocalMode) {
+      const newKampus = { ...kampusData, id: `local-kampus-${Date.now()}` };
+      setKampusList(prev => [...prev, newKampus]);
+      toast({ title: "Sukses (Mode Lokal)", description: "Kampus berhasil ditambahkan." });
+      return;
+    }
     try {
         const { data, error } = await supabase.from('kampus').insert(kampusData).select().single();
         if (error) throw error;
@@ -104,6 +121,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const updateKampus = async (updatedKampus: Kampus, user: UserProfile) => {
+    if (isLocalMode) {
+        setKampusList(prev => prev.map(k => k.id === updatedKampus.id ? updatedKampus : k));
+        toast({ title: "Sukses (Mode Lokal)", description: "Kampus berhasil diperbarui." });
+        return;
+    }
     try {
         const { id, ...data } = updatedKampus;
         const { error } = await supabase.from('kampus').update(data).eq('id', id);
@@ -118,6 +140,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const deleteKampus = async (kampusId: string, user: UserProfile) => {
+    if (isLocalMode) {
+        setKampusList(prev => prev.filter(k => k.id !== kampusId));
+        toast({ title: "Sukses (Mode Lokal)", description: "Kampus berhasil dihapus.", variant: 'destructive' });
+        return;
+    }
     const kampusToDelete = kampusList.find(k => k.id === kampusId);
     try {
         const { error } = await supabase.from('kampus').delete().eq('id', kampusId);
@@ -138,6 +165,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }, 0);
     const newRegNum = `2024${String(latestRegNumber + 1).padStart(3, '0')}`;
     
+    if (isLocalMode) {
+      const newSantri = { ...newSantriData, id: `local-santri-${Date.now()}`, registrationNumber: newRegNum, campusId: null };
+      setSantri(prev => [...prev, newSantri]);
+      toast({ title: "Sukses (Mode Lokal)", description: "Santri baru berhasil ditambahkan." });
+      return;
+    }
+
     try {
         const payload = { ...newSantriData, registrationNumber: newRegNum, campus_id: null };
         const { data, error } = await supabase.from('santri').insert(payload).select().single();
@@ -154,6 +188,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const bulkAddSantri = async (newSantriList: Omit<Santri, 'id'>[], user: UserProfile) => {
+    if (isLocalMode) {
+      const santriWithIds = newSantriList.map((s, i) => ({ ...s, id: `local-bulk-${Date.now()}-${i}`}));
+      setSantri(prev => [...prev, ...santriWithIds]);
+      toast({ title: "Sukses (Mode Lokal)", description: `${newSantriList.length} santri berhasil diimpor.` });
+      return;
+    }
     const payload = newSantriList.map(s => ({ ...s, campus_id: s.campusId }));
     try {
         const { error } = await supabase.from('santri').insert(payload);
@@ -168,6 +208,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const updateSantri = async (updatedSantri: Santri, user: UserProfile) => {
+    if (isLocalMode) {
+      setSantri(prev => prev.map(s => s.id === updatedSantri.id ? updatedSantri : s));
+      // No toast, to avoid spam on placement page
+      return;
+    }
     try {
         const { id, campusId, ...data } = updatedSantri;
         const payload = { ...data, campus_id: campusId };
@@ -182,6 +227,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
   
   const deleteSantri = async (santriId: string, user: UserProfile) => {
+     if (isLocalMode) {
+        setSantri(prev => prev.filter(s => s.id !== santriId));
+        toast({ title: "Sukses (Mode Lokal)", description: "Data santri berhasil dihapus.", variant: 'destructive' });
+        return;
+    }
     const santriToDelete = santri.find(s => s.id === santriId);
     try {
         const { error } = await supabase.from('santri').delete().eq('id', santriId);
@@ -202,6 +252,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   const runPlacement = async (user: UserProfile) => {
     const updatedSantriList = runPlacementAlgorithm([...santri], [...kampusList]);
     
+    if (isLocalMode) {
+        setSantri(updatedSantriList);
+        toast({ title: "Penempatan Selesai (Mode Lokal)", description: "Algoritma penempatan otomatis telah selesai." });
+        return;
+    }
+    
     const updates = updatedSantriList.map(s => {
       return supabase.from('santri').update({ campus_id: s.campusId }).eq('id', s.id);
     });
@@ -218,6 +274,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const resetPlacement = async (user: UserProfile) => {
+     if (isLocalMode) {
+        setSantri(prev => prev.map(s => ({...s, campusId: null})));
+        toast({ title: "Penempatan Direset (Mode Lokal)", description: "Semua penempatan santri telah direset." });
+        return;
+     }
      try {
         const { error } = await supabase.from('santri').update({ campus_id: null }).neq('campus_id', 'IS_NULL');
         if (error) throw error;
