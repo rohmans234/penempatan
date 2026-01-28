@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 
 const navItems = [
   { href: '/admin/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/admin/campuses', icon: Building, label: 'Kulliyat' },
+  { href: '/admin/campuses', icon: Building, label: 'Kampus' },
   { href: '/admin/santri', icon: Users, label: 'Santri' },
   { href: '/admin/placement', icon: ArrowRightLeft, label: 'Penempatan' },
 ];

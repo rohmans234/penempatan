@@ -18,25 +18,25 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 export function CampusDistributionChart() {
-  const { santri, kulliyat } = useAppContext();
+  const { santri, kampusList } = useAppContext();
 
   const chartData = useMemo(() => {
-    const activeKulliyat = kulliyat.filter(c => c.status === 'active');
-    return activeKulliyat.map(kulliyah => {
-      const placedCount = santri.filter(s => s.campusId === kulliyah.id).length;
+    const activeKampus = kampusList.filter(c => c.status === 'active');
+    return activeKampus.map(kampus => {
+      const placedCount = santri.filter(s => s.campusId === kampus.id).length;
       return {
-        name: kulliyah.name.replace('Kulliyah ', '').replace('Putra', 'P').replace('Putri', 'W'),
+        name: kampus.name.replace('Kampus ', '').replace('Putra', 'P').replace('Putri', 'W'),
         Ditempatkan: placedCount,
-        Kuota: kulliyah.quota,
+        Kuota: kampus.quota,
       };
     });
-  }, [santri, kulliyat]);
+  }, [santri, kampusList]);
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Distribusi Kulliyat</CardTitle>
-        <CardDescription>Jumlah santri yang ditempatkan di setiap kulliyah aktif.</CardDescription>
+        <CardTitle>Distribusi Kampus</CardTitle>
+        <CardDescription>Jumlah santri yang ditempatkan di setiap kampus aktif.</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="h-[300px] w-full">

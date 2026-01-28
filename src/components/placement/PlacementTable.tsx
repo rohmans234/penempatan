@@ -25,7 +25,7 @@ interface PlacementTableProps {
 }
 
 export function PlacementTable({ santriList }: PlacementTableProps) {
-  const { kulliyat, updateSantri } = useAppContext();
+  const { kampusList, updateSantri } = useAppContext();
 
   const handlePlacementChange = (santriId: string, newCampusId: string) => {
     const santriToUpdate = santriList.find(s => s.id === santriId);
@@ -34,9 +34,9 @@ export function PlacementTable({ santriList }: PlacementTableProps) {
     }
   };
 
-  const relevantKulliyat = useMemo(() => {
-    return kulliyat.filter(c => c.status === 'active');
-  }, [kulliyat]);
+  const relevantKampus = useMemo(() => {
+    return kampusList.filter(c => c.status === 'active');
+  }, [kampusList]);
 
   return (
     <div className="rounded-lg border bg-card">
@@ -46,7 +46,7 @@ export function PlacementTable({ santriList }: PlacementTableProps) {
             <TableHead>Nama</TableHead>
             <TableHead>Gender</TableHead>
             <TableHead>Skor</TableHead>
-            <TableHead className="w-[250px]">Kulliyah Penempatan</TableHead>
+            <TableHead className="w-[250px]">Kampus Penempatan</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -72,13 +72,13 @@ export function PlacementTable({ santriList }: PlacementTableProps) {
                     onValueChange={(value) => handlePlacementChange(s.id, value)}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Pilih kulliyah" />
+                      <SelectValue placeholder="Pilih kampus" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="unplaced">
                         <span className="text-muted-foreground">-- Belum Ditempatkan --</span>
                       </SelectItem>
-                      {relevantKulliyat
+                      {relevantKampus
                         .filter(c => c.gender === s.gender)
                         .map(c => (
                           <SelectItem key={c.id} value={c.id}>

@@ -28,20 +28,20 @@ import {
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { MoreHorizontal, Edit, Trash2 } from 'lucide-react';
-import { Kulliyah } from '@/lib/types';
+import { Kampus } from '@/lib/types';
 import { useAppContext } from '@/context/AppContext';
 
 interface CampusTableProps {
-  onEdit: (campus: Kulliyah) => void;
+  onEdit: (campus: Kampus) => void;
 }
 
 export function CampusTable({ onEdit }: CampusTableProps) {
-  const { kulliyat, deleteKulliyah } = useAppContext();
-  const [deleteCandidate, setDeleteCandidate] = useState<Kulliyah | null>(null);
+  const { kampusList, deleteKampus } = useAppContext();
+  const [deleteCandidate, setDeleteCandidate] = useState<Kampus | null>(null);
 
   const handleDelete = () => {
     if (deleteCandidate) {
-      deleteKulliyah(deleteCandidate.id);
+      deleteKampus(deleteCandidate.id);
       setDeleteCandidate(null);
     }
   };
@@ -61,7 +61,7 @@ export function CampusTable({ onEdit }: CampusTableProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {kulliyat.map((campus) => (
+            {kampusList.map((campus) => (
               <TableRow key={campus.id}>
                 <TableCell className="font-medium">{campus.name}</TableCell>
                 <TableCell>
@@ -107,7 +107,7 @@ export function CampusTable({ onEdit }: CampusTableProps) {
           <AlertDialogHeader>
             <AlertDialogTitle>Apakah Anda yakin?</AlertDialogTitle>
             <AlertDialogDescription>
-              Tindakan ini tidak dapat dibatalkan. Ini akan menghapus kulliyah "{deleteCandidate?.name}" secara permanen.
+              Tindakan ini tidak dapat dibatalkan. Ini akan menghapus kampus "{deleteCandidate?.name}" secara permanen.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

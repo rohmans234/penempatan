@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Kulliyah } from '@/lib/types';
+import { Kampus } from '@/lib/types';
 
 const formSchema = z.object({
   name: z.string().min(3, 'Nama harus memiliki minimal 3 karakter.'),
@@ -20,7 +20,7 @@ const formSchema = z.object({
 type CampusFormValues = z.infer<typeof formSchema>;
 
 interface CampusFormProps {
-  campus?: Kulliyah | null;
+  campus?: Kampus | null;
   onSubmit: (values: CampusFormValues) => void;
   onClose: () => void;
 }
@@ -49,9 +49,9 @@ export function CampusForm({ campus, onSubmit, onClose }: CampusFormProps) {
           name="name"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Nama Kulliyah</FormLabel>
+              <FormLabel>Nama Kampus</FormLabel>
               <FormControl>
-                <Input placeholder="e.g., Kulliyah Pusat Putra" {...field} />
+                <Input placeholder="e.g., Kampus Pusat Putra" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -131,7 +131,7 @@ export function CampusForm({ campus, onSubmit, onClose }: CampusFormProps) {
         </div>
         <div className="flex justify-end gap-2 pt-4">
             <Button type="button" variant="outline" onClick={onClose}>Batal</Button>
-            <Button type="submit">{campus ? 'Simpan Perubahan' : 'Buat Kulliyah'}</Button>
+            <Button type="submit">{campus ? 'Simpan Perubahan' : 'Buat Kampus'}</Button>
         </div>
       </form>
     </Form>

@@ -1,11 +1,11 @@
-import type { Kulliyah, Santri } from './types';
+import type { Kampus, Santri } from './types';
 
-export const initialKulliyat: Kulliyah[] = [
-  { id: 'c1', name: 'Kulliyah Pusat Putra', gender: 'putra', capacity: 200, quota: 50, status: 'active' },
-  { id: 'c2', name: 'Kulliyah Pusat Putri', gender: 'putri', capacity: 250, quota: 60, status: 'active' },
-  { id: 'c3', name: 'Kulliyah Cabang 1 Putra', gender: 'putra', capacity: 150, quota: 40, status: 'active' },
-  { id: 'c4', name: 'Kulliyah Cabang 2 Putri', gender: 'putri', capacity: 180, quota: 45, status: 'active' },
-  { id: 'c5', name: 'Kulliyah Baru Putra', gender: 'putra', capacity: 100, quota: 0, status: 'inactive' },
+export const initialKampus: Kampus[] = [
+  { id: 'c1', name: 'Kampus Pusat Putra', gender: 'putra', capacity: 200, quota: 50, status: 'active' },
+  { id: 'c2', name: 'Kampus Pusat Putri', gender: 'putri', capacity: 250, quota: 60, status: 'active' },
+  { id: 'c3', name: 'Kampus Cabang 1 Putra', gender: 'putra', capacity: 150, quota: 40, status: 'active' },
+  { id: 'c4', name: 'Kampus Cabang 2 Putri', gender: 'putri', capacity: 180, quota: 45, status: 'active' },
+  { id: 'c5', name: 'Kampus Baru Putra', gender: 'putra', capacity: 100, quota: 0, status: 'inactive' },
 ];
 
 export const initialSantri: Santri[] = [

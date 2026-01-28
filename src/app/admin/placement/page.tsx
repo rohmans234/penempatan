@@ -30,7 +30,7 @@ export default function PlacementPage() {
         </div>
       </div>
       <p className="text-muted-foreground">
-        Tinjau hasil algoritma penempatan. Anda dapat menyesuaikan kulliyah yang ditetapkan untuk setiap santri secara manual menggunakan menu dropdown di tabel.
+        Tinjau hasil algoritma penempatan. Anda dapat menyesuaikan kampus yang ditetapkan untuk setiap santri secara manual menggunakan menu dropdown di tabel.
       </p>
 
       <Tabs defaultValue="placed" className="w-full">

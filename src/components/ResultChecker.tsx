@@ -7,14 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Search, Loader2, XCircle, ArrowRight, CheckCircle2, MapPin, Download } from 'lucide-react';
 import { useAppContext } from '@/context/AppContext';
-import { Santri, Kulliyah } from '@/lib/types';
+import { Santri, Kampus } from '@/lib/types';
 
 export function ResultChecker() {
   const [regNum, setRegNum] = useState('');
-  const [result, setResult] = useState<{ santri: Santri; kulliyah: Kulliyah | null } | null>(null);
+  const [result, setResult] = useState<{ santri: Santri; kampus: Kampus | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const { findSantriByRegNum, kulliyat } = useAppContext();
+  const { findSantriByRegNum, kampusList } = useAppContext();
 
   const handleCheck = (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,8 +28,8 @@ export function ResultChecker() {
     setTimeout(() => {
       const santri = findSantriByRegNum(regNum);
       if (santri) {
-        const kulliyah = santri.campusId ? kulliyat.find(c => c.id === santri.campusId) : null;
-        setResult({ santri, kulliyah });
+        const kampus = santri.campusId ? kampusList.find(c => c.id === santri.campusId) : null;
+        setResult({ santri, kampus });
       } else {
         setError('Nomor pendaftaran tidak ditemukan.');
       }
@@ -109,12 +109,12 @@ export function ResultChecker() {
                 </div>
 
                 <div className="md:col-span-2">
-                   {result.kulliyah ? (
+                   {result.kampus ? (
                      <div className="bg-muted rounded-2xl p-6 text-center h-full flex flex-col justify-between items-center">
                         <p className="text-sm text-muted-foreground font-semibold">DITEMPATKAN DI KAMPUS</p>
                         <div className="bg-primary text-primary-foreground rounded-2xl p-6 my-4 w-full">
                             <MapPin className="h-8 w-8 mx-auto mb-2" />
-                            <p className="text-xl font-bold">{result.kulliyah.name}</p>
+                            <p className="text-xl font-bold">{result.kampus.name}</p>
                             <p className="text-sm opacity-90">Ponorogo, Jawa Timur</p>
                         </div>
                         <Button variant="outline" className="w-full bg-card">

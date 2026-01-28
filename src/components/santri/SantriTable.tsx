@@ -12,11 +12,11 @@ import { Badge } from '@/components/ui/badge';
 import { useAppContext } from '@/context/AppContext';
 
 export function SantriTable() {
-  const { santri, kulliyat } = useAppContext();
+  const { santri, kampusList } = useAppContext();
 
   const getCampusName = (campusId: string | null) => {
     if (!campusId) return <span className="text-muted-foreground">-</span>;
-    const campus = kulliyat.find(c => c.id === campusId);
+    const campus = kampusList.find(c => c.id === campusId);
     return campus ? campus.name : <span className="text-destructive">Tidak Diketahui</span>;
   };
 

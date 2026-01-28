@@ -8,15 +8,15 @@ import { GenderDistributionChart } from '@/components/dashboard/GenderDistributi
 import { useAppContext } from '@/context/AppContext';
 
 export default function DashboardPage() {
-  const { santri, kulliyat } = useAppContext();
+  const { santri, kampusList } = useAppContext();
 
   const stats = useMemo(() => {
     const totalSantri = santri.length;
-    const totalKulliyat = kulliyat.length;
+    const totalKampus = kampusList.length;
     const placedSantri = santri.filter(s => s.campusId !== null).length;
     const unplacedSantri = totalSantri - placedSantri;
-    return { totalSantri, totalKulliyat, placedSantri, unplacedSantri };
-  }, [santri, kulliyat]);
+    return { totalSantri, totalKampus, placedSantri, unplacedSantri };
+  }, [santri, kampusList]);
 
   return (
     <div className="flex-1 space-y-4 p-4 md:p-8 pt-6">
@@ -25,7 +25,7 @@ export default function DashboardPage() {
       </div>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatCard title="Total Santri" value={stats.totalSantri} icon={Users} />
-        <StatCard title="Total Kulliyat" value={stats.totalKulliyat} icon={Building} />
+        <StatCard title="Total Kampus" value={stats.totalKampus} icon={Building} />
         <StatCard title="Santri Ditempatkan" value={stats.placedSantri} icon={UserCheck} />
         <StatCard title="Santri Belum Ditempatkan" value={stats.unplacedSantri} icon={UserX} />
       </div>

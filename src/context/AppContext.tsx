@@ -1,17 +1,17 @@
 'use client';
 
 import React, { createContext, useContext, useState, ReactNode } from 'react';
-import { Kulliyah, Santri } from '@/lib/types';
-import { initialKulliyat, initialSantri } from '@/lib/data';
+import { Kampus, Santri } from '@/lib/types';
+import { initialKampus, initialSantri } from '@/lib/data';
 import { runPlacementAlgorithm } from '@/lib/placement';
 import { useToast } from "@/hooks/use-toast";
 
 interface AppContextType {
-  kulliyat: Kulliyah[];
+  kampusList: Kampus[];
   santri: Santri[];
-  addKulliyah: (kulliyah: Omit<Kulliyah, 'id'>) => void;
-  updateKulliyah: (kulliyah: Kulliyah) => void;
-  deleteKulliyah: (kulliyahId: string) => void;
+  addKampus: (kampus: Omit<Kampus, 'id'>) => void;
+  updateKampus: (kampus: Kampus) => void;
+  deleteKampus: (kampusId: string) => void;
   addSantri: (newSantriList: Santri[]) => void;
   updateSantri: (santri: Santri) => void;
   findSantriByRegNum: (regNum: string) => Santri | undefined;
@@ -22,24 +22,24 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-  const [kulliyat, setKulliyat] = useState<Kulliyah[]>(initialKulliyat);
+  const [kampusList, setKampusList] = useState<Kampus[]>(initialKampus);
   const [santri, setSantri] = useState<Santri[]>(initialSantri);
   const { toast } = useToast();
 
-  const addKulliyah = (kulliyah: Omit<Kulliyah, 'id'>) => {
-    const newKulliyah = { ...kulliyah, id: `c${new Date().getTime()}` };
-    setKulliyat(prev => [...prev, newKulliyah]);
-    toast({ title: "Sukses", description: "Kulliyah berhasil ditambahkan." });
+  const addKampus = (kampus: Omit<Kampus, 'id'>) => {
+    const newKampus = { ...kampus, id: `c${new Date().getTime()}` };
+    setKampusList(prev => [...prev, newKampus]);
+    toast({ title: "Sukses", description: "Kampus berhasil ditambahkan." });
   };
 
-  const updateKulliyah = (updatedKulliyah: Kulliyah) => {
-    setKulliyat(prev => prev.map(c => c.id === updatedKulliyah.id ? updatedKulliyah : c));
-    toast({ title: "Sukses", description: "Kulliyah berhasil diperbarui." });
+  const updateKampus = (updatedKampus: Kampus) => {
+    setKampusList(prev => prev.map(c => c.id === updatedKampus.id ? updatedKampus : c));
+    toast({ title: "Sukses", description: "Kampus berhasil diperbarui." });
   };
 
-  const deleteKulliyah = (kulliyahId: string) => {
-    setKulliyat(prev => prev.filter(c => c.id !== kulliyahId));
-    toast({ title: "Sukses", description: "Kulliyah berhasil dihapus.", variant: 'destructive' });
+  const deleteKampus = (kampusId: string) => {
+    setKampusList(prev => prev.filter(c => c.id !== kampusId));
+    toast({ title: "Sukses", description: "Kampus berhasil dihapus.", variant: 'destructive' });
   };
 
   const addSantri = (newSantriList: Santri[]) => {
@@ -59,7 +59,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   };
   
   const runPlacement = () => {
-    const updatedSantri = runPlacementAlgorithm([...santri], [...kulliyat]);
+    const updatedSantri = runPlacementAlgorithm([...santri], [...kampusList]);
     setSantri(updatedSantri);
     toast({ title: "Penempatan Selesai", description: "Algoritma penempatan otomatis telah selesai." });
   };
@@ -70,11 +70,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
   }
 
   const value = {
-    kulliyat,
+    kampusList: kampusList,
     santri,
-    addKulliyah,
-    updateKulliyah,
-    deleteKulliyah,
+    addKampus,
+    updateKampus,
+    deleteKampus,
     addSantri,
     updateSantri,
     findSantriByRegNum,
